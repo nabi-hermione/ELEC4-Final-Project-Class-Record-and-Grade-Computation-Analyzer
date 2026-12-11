@@ -5,12 +5,11 @@
 {% block content %}
 <div class="container-fluid py-4">
 
-    <!-- PAGE HEADER -->
     <div class="mb-4">
         <h2 class="fw-bold mb-1">AI Slop Comparison</h2>
         <p class="text-muted mb-0">
-            Evaluating the difference between unreliable,
-            poorly structured code and maintainable system development.
+            Comparing quickly generated frontend examples with a reviewed,
+            structured, and maintainable implementation.
         </p>
     </div>
 
@@ -21,31 +20,23 @@
             <div>
                 <h5 class="fw-bold">Why Code Quality Matters</h5>
                 <p class="text-muted mb-0">
-                    AI-generated code can be useful as a starting point,
-                    but it still requires human review, testing,
-                    validation, and understanding. This comparison
-                    highlights the importance of reliable software practices.
+                    AI-generated code can help speed up development, but it
+                    should be reviewed, tested, and improved before use.
+                    This activity compares the original AI Slop examples
+                    with the project's improved frontend implementation.
                 </p>
             </div>
         </div>
     </div>
 
-    <!-- COMPARISON -->
+    <!-- CODE EXAMPLE -->
     <div class="row g-3 mb-4">
-
-        <!-- POOR QUALITY -->
         <div class="col-12 col-lg-6">
             <div class="content-card h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0">Poorly Structured Code</h5>
-                    <span class="badge text-bg-danger">Needs Improvement</span>
-                </div>
-
+                <h5 class="fw-bold">Basic Implementation</h5>
                 <p class="text-muted small">
-                    Illustrative example of code with unclear naming,
-                    no input validation, and limited error handling.
+                    Illustrative example with limited validation and error handling.
                 </p>
-
                 <pre class="bg-light border rounded-3 p-3 small"><code>def calc(a, b):
     return a / b
 
@@ -53,30 +44,21 @@ x = input("Enter score: ")
 y = input("Enter total: ")
 
 print(calc(float(x), float(y)))</code></pre>
-
-                <h6 class="fw-bold mt-3">Potential Problems</h6>
                 <ul class="text-muted small mb-0">
-                    <li>Unclear function and variable names.</li>
-                    <li>No validation for invalid or negative inputs.</li>
-                    <li>Division by zero is not handled.</li>
-                    <li>No clear documentation or expected behavior.</li>
+                    <li>Unclear names.</li>
+                    <li>No input validation.</li>
+                    <li>No division-by-zero handling.</li>
+                    <li>No documented expected behavior.</li>
                 </ul>
             </div>
         </div>
 
-        <!-- BETTER QUALITY -->
         <div class="col-12 col-lg-6">
             <div class="content-card h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0">Structured and Validated Code</h5>
-                    <span class="badge text-bg-success">Improved</span>
-                </div>
-
+                <h5 class="fw-bold">Improved Implementation</h5>
                 <p class="text-muted small">
-                    Illustrative example of clearer naming,
-                    documentation, input checks, and error handling.
+                    Illustrative example with descriptive names and validation.
                 </p>
-
                 <pre class="bg-light border rounded-3 p-3 small"><code>def calculate_percentage(score, total):
     """Calculate a score as a percentage."""
     if total <= 0:
@@ -86,106 +68,236 @@ print(calc(float(x), float(y)))</code></pre>
         raise ValueError("Score is outside the valid range.")
 
     return (score / total) * 100</code></pre>
-
-                <h6 class="fw-bold mt-3">Improvements</h6>
                 <ul class="text-muted small mb-0">
-                    <li>Descriptive function and parameter names.</li>
-                    <li>Includes a function docstring.</li>
-                    <li>Validates score and total values.</li>
-                    <li>Raises meaningful errors for invalid inputs.</li>
+                    <li>Descriptive names.</li>
+                    <li>Includes a docstring.</li>
+                    <li>Validates input values.</li>
+                    <li>Raises meaningful errors.</li>
                 </ul>
             </div>
         </div>
-
     </div>
 
-    <!-- QUALITY CRITERIA -->
+    <!-- 10 CRITERIA -->
     <div class="content-card mb-4">
-        <h5 class="fw-bold mb-1">Code Quality Comparison</h5>
-        <p class="text-muted small mb-3">
-            Important qualities considered during code review
+        <h5 class="fw-bold mb-1">10-Criteria Code Quality Comparison</h5>
+        <p class="text-muted small">
+            Based on inspection of the original AI Slop examples and the
+            improved project frontend. Items requiring further verification
+            are identified honestly.
         </p>
 
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover table-bordered align-middle">
                 <thead class="table-light">
                     <tr>
                         <th>Criteria</th>
-                        <th>Poorly Structured</th>
-                        <th>Improved</th>
+                        <th>AI Slop Version</th>
+                        <th>Improved Version</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td>Readability</td>
-                        <td><span class="text-danger">Unclear naming</span></td>
-                        <td><span class="text-success">Descriptive naming</span></td>
+                        <td><strong>1. Code Structure</strong></td>
+                        <td>Standalone HTML with inline JavaScript.</td>
+                        <td>Shared Flask templates, separate CSS, and shared JavaScript.</td>
                     </tr>
                     <tr>
-                        <td>Validation</td>
-                        <td><span class="text-danger">Missing checks</span></td>
-                        <td><span class="text-success">Input validation</span></td>
+                        <td><strong>2. Readability</strong></td>
+                        <td>Basic implementation with some inline logic.</td>
+                        <td>Descriptive function names and organized sections.</td>
                     </tr>
                     <tr>
-                        <td>Error Handling</td>
-                        <td><span class="text-danger">Not handled</span></td>
-                        <td><span class="text-success">Meaningful errors</span></td>
+                        <td><strong>3. Validation</strong></td>
+                        <td>Checks file extension and required CSV headers.</td>
+                        <td>Checks file size, required fields, and score values from 0 to 100.</td>
                     </tr>
                     <tr>
-                        <td>Maintainability</td>
-                        <td><span class="text-danger">Limited clarity</span></td>
-                        <td><span class="text-success">Easier to maintain</span></td>
+                        <td><strong>4. Error Handling</strong></td>
+                        <td>Uses browser alerts and a try/catch block.</td>
+                        <td>Uses visible error messages and handles file-reading errors.</td>
                     </tr>
                     <tr>
-                        <td>Testing</td>
-                        <td><span class="text-danger">No tests shown</span></td>
-                        <td><span class="text-success">Can be unit tested</span></td>
+                        <td><strong>5. Security</strong></td>
+                        <td>Uses textContent for preview cell values.</td>
+                        <td>Uses textContent and DOM element creation for preview output. Backend validation is still needed.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>6. Accessibility</strong></td>
+                        <td>Requires a complete accessibility audit.</td>
+                        <td>Uses structured page templates and interface labels; a complete accessibility audit is still needed.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>7. Responsiveness</strong></td>
+                        <td>Has desktop and mobile screenshot examples.</td>
+                        <td>Uses shared responsive CSS with 768px and 480px breakpoints.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>8. Performance</strong></td>
+                        <td>Displays all parsed CSV records in the preview.</td>
+                        <td>Limits the CSV preview to 20 rows.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>9. Testing</strong></td>
+                        <td>No separate automated UI test suite has been established.</td>
+                        <td>Project includes automated grade, pipeline, and service tests. Separate frontend UI test coverage has not been established.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>10. Documentation</strong></td>
+                        <td>Contains basic inline comments.</td>
+                        <td>Uses shared project documentation, README, and architecture documentation.</td>
                     </tr>
                 </tbody>
             </table>
         </div>
     </div>
 
-    <!-- PROJECT APPLICATION -->
-    <div class="content-card">
-        <h5 class="fw-bold mb-2">Application to Our Project</h5>
+    <!-- ACTUAL CSV COMPARISON -->
+    <div class="content-card mb-4">
+        <h5 class="fw-bold mb-2">CSV Upload: Actual Implementation Findings</h5>
         <p class="text-muted">
-            The Class Record and Grade Computation Analyzer applies
-            software engineering practices to make grade processing
-            understandable, consistent, and testable.
+            The original AI Slop CSV upload can preview records, but its
+            parser uses simple comma splitting. The improved upload page
+            uses a custom parser that handles quoted fields and commas.
         </p>
 
-        <div class="row g-3">
-            <div class="col-12 col-md-4">
-                <div class="border rounded-3 p-3 h-100">
-                    <i class="bi bi-shield-check fs-3 text-success"></i>
-                    <h6 class="fw-bold mt-2">Validation</h6>
-                    <p class="text-muted small mb-0">
-                        Checks student score records before computation.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-4">
-                <div class="border rounded-3 p-3 h-100">
-                    <i class="bi bi-bug fs-3 text-primary"></i>
-                    <h6 class="fw-bold mt-2">Testing</h6>
-                    <p class="text-muted small mb-0">
-                        Uses automated tests to verify expected behavior.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-4">
-                <div class="border rounded-3 p-3 h-100">
-                    <i class="bi bi-code-slash fs-3 text-warning"></i>
-                    <h6 class="fw-bold mt-2">Maintainability</h6>
-                    <p class="text-muted small mb-0">
-                        Organizes code into understandable modules and stages.
-                    </p>
-                </div>
-            </div>
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Feature</th>
+                        <th>AI Slop</th>
+                        <th>Improved</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>File size limit</td>
+                        <td>Not implemented</td>
+                        <td>2 MB maximum</td>
+                    </tr>
+                    <tr>
+                        <td>Required columns</td>
+                        <td>Checks five required headers</td>
+                        <td>Checks required columns and reports missing ones</td>
+                    </tr>
+                    <tr>
+                        <td>Score range</td>
+                        <td>No numeric range validation</td>
+                        <td>Validates scores from 0 to 100</td>
+                    </tr>
+                    <tr>
+                        <td>CSV parsing</td>
+                        <td>Simple comma splitting</td>
+                        <td>Supports quoted fields and escaped quotation marks</td>
+                    </tr>
+                    <tr>
+                        <td>Preview</td>
+                        <td>Displays parsed records</td>
+                        <td>Displays up to 20 rows</td>
+                    </tr>
+                    <tr>
+                        <td>Database import</td>
+                        <td>Placeholder only</td>
+                        <td>Demonstration only; no records are saved yet</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
+    </div>
+
+    <!-- SCREENSHOTS -->
+    <div class="content-card mb-4">
+        <h5 class="fw-bold mb-1">Original AI Slop Screenshots</h5>
+        <p class="text-muted small">
+            Original desktop and mobile screenshots preserved from the
+            AI Slop activity. These are the original examples, not the
+            improved-version screenshots.
+        </p>
+
+        <h6 class="fw-bold mt-3">Dashboard</h6>
+        <div class="row g-3">
+            <div class="col-12">
+                <p class="small text-muted mb-1">Desktop</p>
+                <img
+                    src="{{ url_for('static', filename='images/ai-slop/ai-slop_screenshots_dashboard-desktop.png') }}"
+                    class="img-fluid border rounded"
+                    alt="Original AI Slop dashboard desktop screenshot">
+            </div>
+
+            {% for filename in [
+                'ai-slop_screenshots_dashboard-mobile1.png',
+                'ai-slop_screenshots_dashboard-mobile2.png',
+                'ai-slop_screenshots_dashboard-mobile3.png',
+                'ai-slop_screenshots_dashboard-mobile4.png'
+            ] %}
+            <div class="col-6 col-md-3">
+                <img
+                    src="{{ url_for('static', filename='images/ai-slop/' ~ filename) }}"
+                    class="img-fluid border rounded"
+                    alt="Original AI Slop dashboard mobile screenshot">
+            </div>
+            {% endfor %}
+        </div>
+
+        <h6 class="fw-bold mt-4">CSV Upload</h6>
+        <div class="row g-3">
+            <div class="col-12">
+                <p class="small text-muted mb-1">Desktop</p>
+                <img
+                    src="{{ url_for('static', filename='images/ai-slop/ai-slop_screenshots_csv-upload-desktop.png') }}"
+                    class="img-fluid border rounded"
+                    alt="Original AI Slop CSV upload desktop screenshot">
+            </div>
+
+            {% for filename in [
+                'ai-slop_screenshots_csv-upload-mobile1.png',
+                'ai-slop_screenshots_csv-upload-mobile2.png',
+                'ai-slop_screenshots_csv-upload-mobile3.png'
+            ] %}
+            <div class="col-6 col-md-4">
+                <img
+                    src="{{ url_for('static', filename='images/ai-slop/' ~ filename) }}"
+                    class="img-fluid border rounded"
+                    alt="Original AI Slop CSV upload mobile screenshot">
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- TESTING EVIDENCE -->
+    <div class="content-card mb-4">
+        <h5 class="fw-bold mb-2">Testing Evidence and Limitations</h5>
+        <p class="text-muted">
+            The project contains automated tests for grade computation,
+            pipeline behavior, and the external chart service.
+        </p>
+
+        <ul class="text-muted">
+            <li><code>tests/test_grades.py</code> — grade-related tests.</li>
+            <li><code>tests/test_pipeline.py</code> — pipeline tests.</li>
+            <li><code>tests/test_services.py</code> — external chart service tests.</li>
+        </ul>
+
+        <div class="alert alert-info mb-0">
+            These tests do not constitute separate automated UI test suites
+            for the AI Slop and improved frontend pages. The CSV upload
+            implementations are frontend demonstrations and do not save
+            records to the database.
+        </div>
+    </div>
+
+    <!-- PROJECT APPLICATION -->
+    <div class="content-card">
+        <h5 class="fw-bold mb-2">Conclusion</h5>
+        <p class="text-muted mb-0">
+            This comparison demonstrates that generated code should not
+            be accepted without review. The improved frontend applies
+            shared templates, organized JavaScript, stronger CSV validation,
+            visible error feedback, and responsive styling. Both versions
+            still require further testing and backend integration before
+            production use.
+        </p>
     </div>
 
 </div>
