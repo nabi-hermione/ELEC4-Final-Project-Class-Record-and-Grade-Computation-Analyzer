@@ -4,19 +4,73 @@ A web system that imports class scores, computes weighted and transmuted grades 
 
 **Live URL:** (ilagay dito ang Render link kapag na-deploy na)
 
-### Problem statement
-Instructors keep class records in spreadsheets where formulas break easily when rows or columns change, which leads to wrong grades. Students also cannot see how their final grade was computed.
+---
 
-### Objectives
-- Import student scores from a CSV file and validate them.
-- Let instructors set the grading criteria (component weights).
-- Compute weighted grades, transmute them to the 1.00–5.00 scale, and mark each student Passed or Failed automatically.
-- Show class statistics (average, highest, lowest, passing rate).
-- Export a grade report that students and instructors can check.
+## 1. Project Overview
 
-### Intended users
-- **Instructors:** upload scores, set grading criteria, view statistics and export grade reports.
-- **Students:** view their own grades and how each grade was computed.
+The **Class Record and Grade Computation Analyzer** aims to simplify the management of student academic records. It processes student scores, calculates weighted and transmuted grades, determines passing remarks, and generates grade reports.
+
+The project combines **Python programming concepts** with a planned web-based interface to make grade information easier to manage and understand.
+
+---
+
+## 2. Problem Statement
+
+**Instructors** commonly manage class records using spreadsheets. However, spreadsheet formulas may become inaccurate when rows, columns, or grading criteria are changed. Manual computations can also take time and may result in errors.
+
+**Students** may also have difficulty understanding how their final grades are calculated.
+
+This project addresses these concerns by providing an organized process for validating scores, computing grades, and presenting academic results.
+
+---
+
+## 3. Project Objectives
+
+The project aims to:
+
+- Import student scores from CSV files and validate the submitted records.
+- Apply configurable grading criteria and component weights.
+- Calculate weighted and transmuted grades using the prescribed grading scale.
+- Automatically determine whether students passed or failed.
+- Present class statistics such as average, highest grade, lowest grade, and passing rate.
+- Generate grade reports for reviewing student performance.
+
+---
+
+## 4. Intended Users
+
+### Instructors
+
+- Manage student grade records.
+- Provide student score data.
+- Review computed grades and class statistics.
+- Access generated grade reports.
+
+### Students
+
+- Review their academic performance.
+- Understand how their grades are computed.
+- Check their individual grade records when the student-facing features become available.
+
+---
+
+## 5. Scope and Features
+
+The project focuses on processing student scores and presenting the resulting academic information.
+
+### Main Features
+
+- **CSV Score Processing** – Reads student scores from CSV files.
+- **Data Validation** – Checks required fields and score values.
+- **Grade Computation** – Calculates weighted and transmuted grades.
+- **Class Statistics** – Provides a summary of class performance.
+- **Grade Records** – Presents student grade information.
+- **Processing Pipeline** – Organizes the stages involved in processing student records.
+- **System Architecture** – Documents how the frontend, application, processing, and data layers are intended to work together.
+
+> **Note:** Some web application integrations and visualizations are still under development.
+
+---
 
 ## 6. Processing pipeline
 
@@ -70,6 +124,66 @@ Run it: `python -m pipeline.run`
 
 Member 1 and Member 3 should add rows for the topics in their own files (models, API, pages).
 
+## 9. Frontend Pages
+
+The frontend provides the interface for viewing and understanding the information produced by the grade computation system.
+
+The current frontend templates include:
+
+| **Page** | **Description** |
+|---|---|
+| Dashboard | Displays summary cards and an overview of class performance. |
+| Grade Records | Presents the student grade list. |
+| Statistics | Provides an interface for viewing class statistics and grade distribution. |
+| Processing Pipeline | Shows the stages involved in processing student records. |
+| System Architecture | Presents the conceptual architecture and technology stack. |
+| AI Slop Comparison | Compares AI-generated interface examples with structured and improved code. |
+
+The frontend uses **HTML templates, CSS, and JavaScript**. Some displayed values and visualizations remain placeholders while backend integration is in progress.
+
+---
+
+## 10. System Architecture
+
+The system follows a **layered architecture** that separates the user interface, application logic, grade processing, and data storage.
+
+### Architecture Layers
+
+1. **Presentation Layer** – Contains the HTML templates, CSS, and JavaScript used to display the system interface.
+2. **Application Layer** – Intended to handle application routes, user requests, and communication between the frontend and backend.
+3. **Processing Layer** – Contains the Python pipeline responsible for acquiring, validating, cleaning, processing, and storing student grade records.
+4. **Data Layer** – Intended to store processed grade records and pipeline history.
+5. **Reports and Visualization Layer** – Intended to present grade reports, class statistics, and charts.
+
+### Technology Stack
+
+| **Technology** | **Purpose** | **Status** |
+|---|---|---|
+| Python | Grade computation and processing pipeline | Existing |
+| Flask | Web application framework | In Progress |
+| SQLite | Database storage | In Progress |
+| HTML and CSS | Frontend structure and styling | In Progress |
+| JavaScript | Frontend interactions | In Progress |
+| QuickChart | Grade distribution visualization | Planned |
+
+---
+
+## 11. External API and Visualization
+
+The project plans to use **QuickChart** to generate visual representations of student grade data.
+
+### Planned Visualizations
+
+- **Grade Distribution Chart** – Shows the distribution of student grades.
+- **Class Performance Overview** – Presents an overview of the class's academic performance.
+- **Passing and Failing Distribution** – Illustrates the distribution of students who passed and failed.
+
+These visualizations are intended to help instructors understand and evaluate the overall performance of their classes.
+
+### Implementation Status
+
+> **Note:** QuickChart integration is currently planned. The dashboard and statistics templates contain placeholders while the required grade data and API integration are being prepared.
+
 ## 13. Testing
 
 Run all tests: `python -m unittest discover -s tests -v`
@@ -83,6 +197,49 @@ Pipeline tests:
 Sample data: `data/raw/scores.csv` has 30 rows (25 good fake students and 5 bad rows on purpose).
 
 ![Test results](docs/screenshots/test-results.png)
+
+## 15. AI Slop Comparison
+
+The project includes an **AI Slop Comparison** activity to demonstrate the difference between quickly generated interface code and more structured, maintainable frontend code.
+
+### AI-Generated Interface Examples
+
+Two AI-generated interface examples were created:
+
+- **Dashboard Interface** – An AI-generated dashboard layout showing summary cards, a student grades table, and a grade distribution chart.
+- **CSV Score Upload Interface** – An AI-generated page layout featuring a CSV file input, upload button, CSV format instructions, and preview table.
+
+The examples are stored in the `ai-slop/` directory, together with desktop and mobile screenshots.
+
+### Comparison Objectives
+
+The comparison focuses on:
+
+- Code organization and readability.
+- Consistent interface structure.
+- Input validation and error handling.
+- Maintainability and future improvements.
+- The importance of reviewing and testing AI-generated code.
+
+> **Note:** AI-generated code serves as a starting point and should be reviewed, tested, and improved before being used in an actual application.
+
+## 16. Project Directory Structure
+
+The repository is organized into folders for the frontend, processing pipeline, configuration, data, documentation, and tests.
+
+| Directory or File | Description |
+|---|---|
+| `app/templates/` | HTML templates for the frontend pages. |
+| `app/static/css/` | Stylesheets for the user interface. |
+| `app/static/js/` | JavaScript files for frontend interactions. |
+| `ai-slop/` | AI-generated dashboard and CSV upload examples with screenshots. |
+| `config/` | Grading criteria configuration. |
+| `data/raw/` | Source CSV files containing student scores. |
+| `data/processed/` | Directory for processed output files. |
+| `docs/` | Project documentation and test results. |
+| `pipeline/` | Python modules for the grade processing pipeline. |
+| `tests/` | Automated tests for the pipeline and grade computation. |
+| `README.md` | Main project documentation.
 
 ## 17. Contributors
 
