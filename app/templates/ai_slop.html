@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}AI Slop Comparison{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">AI Slop Comparison</h2>
+        <p class="text-muted mb-0">
+            Evaluating the difference between unreliable,
+            poorly structured code and maintainable system development.
+        </p>
+    </div>
+
+    <!-- INTRODUCTION -->
+    <div class="content-card mb-4">
+        <div class="d-flex gap-3 align-items-start">
+            <i class="bi bi-lightbulb fs-2 text-warning"></i>
+            <div>
+                <h5 class="fw-bold">Why Code Quality Matters</h5>
+                <p class="text-muted mb-0">
+                    AI-generated code can be useful as a starting point,
+                    but it still requires human review, testing,
+                    validation, and understanding. This comparison
+                    highlights the importance of reliable software practices.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMPARISON -->
+    <div class="row g-3 mb-4">
+
+        <!-- POOR QUALITY -->
+        <div class="col-12 col-lg-6">
+            <div class="content-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Poorly Structured Code</h5>
+                    <span class="badge text-bg-danger">Needs Improvement</span>
+                </div>
+
+                <p class="text-muted small">
+                    Illustrative example of code with unclear naming,
+                    no input validation, and limited error handling.
+                </p>
+
+                <pre class="bg-light border rounded-3 p-3 small"><code>def calc(a, b):
+    return a / b
+
+x = input("Enter score: ")
+y = input("Enter total: ")
+
+print(calc(float(x), float(y)))</code></pre>
+
+                <h6 class="fw-bold mt-3">Potential Problems</h6>
+                <ul class="text-muted small mb-0">
+                    <li>Unclear function and variable names.</li>
+                    <li>No validation for invalid or negative inputs.</li>
+                    <li>Division by zero is not handled.</li>
+                    <li>No clear documentation or expected behavior.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- BETTER QUALITY -->
+        <div class="col-12 col-lg-6">
+            <div class="content-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Structured and Validated Code</h5>
+                    <span class="badge text-bg-success">Improved</span>
+                </div>
+
+                <p class="text-muted small">
+                    Illustrative example of clearer naming,
+                    documentation, input checks, and error handling.
+                </p>
+
+                <pre class="bg-light border rounded-3 p-3 small"><code>def calculate_percentage(score, total):
+    """Calculate a score as a percentage."""
+    if total <= 0:
+        raise ValueError("Total must be greater than zero.")
+
+    if score < 0 or score > total:
+        raise ValueError("Score is outside the valid range.")
+
+    return (score / total) * 100</code></pre>
+
+                <h6 class="fw-bold mt-3">Improvements</h6>
+                <ul class="text-muted small mb-0">
+                    <li>Descriptive function and parameter names.</li>
+                    <li>Includes a function docstring.</li>
+                    <li>Validates score and total values.</li>
+                    <li>Raises meaningful errors for invalid inputs.</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- QUALITY CRITERIA -->
+    <div class="content-card mb-4">
+        <h5 class="fw-bold mb-1">Code Quality Comparison</h5>
+        <p class="text-muted small mb-3">
+            Important qualities considered during code review
+        </p>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Criteria</th>
+                        <th>Poorly Structured</th>
+                        <th>Improved</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Readability</td>
+                        <td><span class="text-danger">Unclear naming</span></td>
+                        <td><span class="text-success">Descriptive naming</span></td>
+                    </tr>
+                    <tr>
+                        <td>Validation</td>
+                        <td><span class="text-danger">Missing checks</span></td>
+                        <td><span class="text-success">Input validation</span></td>
+                    </tr>
+                    <tr>
+                        <td>Error Handling</td>
+                        <td><span class="text-danger">Not handled</span></td>
+                        <td><span class="text-success">Meaningful errors</span></td>
+                    </tr>
+                    <tr>
+                        <td>Maintainability</td>
+                        <td><span class="text-danger">Limited clarity</span></td>
+                        <td><span class="text-success">Easier to maintain</span></td>
+                    </tr>
+                    <tr>
+                        <td>Testing</td>
+                        <td><span class="text-danger">No tests shown</span></td>
+                        <td><span class="text-success">Can be unit tested</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PROJECT APPLICATION -->
+    <div class="content-card">
+        <h5 class="fw-bold mb-2">Application to Our Project</h5>
+        <p class="text-muted">
+            The Class Record and Grade Computation Analyzer applies
+            software engineering practices to make grade processing
+            understandable, consistent, and testable.
+        </p>
+
+        <div class="row g-3">
+            <div class="col-12 col-md-4">
+                <div class="border rounded-3 p-3 h-100">
+                    <i class="bi bi-shield-check fs-3 text-success"></i>
+                    <h6 class="fw-bold mt-2">Validation</h6>
+                    <p class="text-muted small mb-0">
+                        Checks student score records before computation.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="border rounded-3 p-3 h-100">
+                    <i class="bi bi-bug fs-3 text-primary"></i>
+                    <h6 class="fw-bold mt-2">Testing</h6>
+                    <p class="text-muted small mb-0">
+                        Uses automated tests to verify expected behavior.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="border rounded-3 p-3 h-100">
+                    <i class="bi bi-code-slash fs-3 text-warning"></i>
+                    <h6 class="fw-bold mt-2">Maintainability</h6>
+                    <p class="text-muted small mb-0">
+                        Organizes code into understandable modules and stages.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

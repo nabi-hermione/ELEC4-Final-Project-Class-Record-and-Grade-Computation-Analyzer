@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}System Architecture{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">System Architecture</h2>
+        <p class="text-muted mb-0">
+            Overview of the components, technologies, and data flow
+            of the Class Record and Grade Computation Analyzer.
+        </p>
+    </div>
+
+    <!-- ARCHITECTURE FLOW -->
+    <div class="content-card mb-4">
+        <h5 class="fw-bold mb-1">System Overview</h5>
+        <p class="text-muted small mb-4">
+            Conceptual view of how the system components interact.
+        </p>
+
+        <div class="row g-3 text-center">
+
+            <div class="col-12 col-md-4">
+                <div class="border rounded-3 p-4 h-100">
+                    <i class="bi bi-person-workspace display-5 text-primary"></i>
+                    <h6 class="fw-bold mt-3">User</h6>
+                    <p class="text-muted small mb-0">
+                        Interacts with the system through its web interface.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="border rounded-3 p-4 h-100">
+                    <i class="bi bi-window display-5 text-primary"></i>
+                    <h6 class="fw-bold mt-3">Presentation Layer</h6>
+                    <p class="text-muted small mb-0">
+                        HTML templates, CSS, Bootstrap,
+                        and JavaScript frontend components.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="border rounded-3 p-4 h-100">
+                    <i class="bi bi-server display-5 text-primary"></i>
+                    <h6 class="fw-bold mt-3">Application Layer</h6>
+                    <p class="text-muted small mb-0">
+                        Planned Flask routes, API endpoints,
+                        and application logic.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="text-primary fs-3">
+                    <i class="bi bi-arrow-down"></i>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="border rounded-3 p-4 h-100">
+                    <i class="bi bi-diagram-3 display-5 text-success"></i>
+                    <h6 class="fw-bold mt-3">Processing Layer</h6>
+                    <p class="text-muted small mb-0">
+                        Acquires, validates, cleans, processes,
+                        and stores student grade records.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="border rounded-3 p-4 h-100">
+                    <i class="bi bi-database display-5 text-success"></i>
+                    <h6 class="fw-bold mt-3">Data Layer</h6>
+                    <p class="text-muted small mb-0">
+                        Stores computed grades, processing history,
+                        and generated reports.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="text-primary fs-3">
+                    <i class="bi bi-arrow-down"></i>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="border rounded-3 p-4">
+                    <i class="bi bi-graph-up-arrow display-5 text-warning"></i>
+                    <h6 class="fw-bold mt-3">Reports and Visualization</h6>
+                    <p class="text-muted small mb-0">
+                        Presents computed grades, class statistics,
+                        reports, and charts.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TECHNOLOGY STACK -->
+    <div class="content-card mb-4">
+        <h5 class="fw-bold mb-1">Technology Stack</h5>
+        <p class="text-muted small mb-3">
+            Technologies used or planned for the project
+        </p>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Technology</th>
+                        <th>Purpose</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="fw-semibold">Python</td>
+                        <td>Backend and grade computation</td>
+                        <td><span class="badge text-bg-success">Existing</span></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Flask</td>
+                        <td>Web application framework</td>
+                        <td><span class="badge text-bg-info">In Progress</span></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">SQLite</td>
+                        <td>Database storage</td>
+                        <td><span class="badge text-bg-info">In Progress</span></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">HTML, CSS, Bootstrap</td>
+                        <td>User interface and responsive layout</td>
+                        <td><span class="badge text-bg-info">In Progress</span></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">JavaScript</td>
+                        <td>Frontend interactions</td>
+                        <td><span class="badge text-bg-info">In Progress</span></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">QuickChart</td>
+                        <td>Chart generation and visualization</td>
+                        <td><span class="badge text-bg-secondary">Planned</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ARCHITECTURE NOTES -->
+    <div class="content-card">
+        <h5 class="fw-bold mb-2">Architecture Notes</h5>
+        <ul class="text-muted mb-0">
+            <li class="mb-2">
+                The frontend provides the interface for viewing
+                and analyzing student grade records.
+            </li>
+            <li class="mb-2">
+                The planned Flask integration will handle application
+                requests and coordinate backend processing.
+            </li>
+            <li class="mb-2">
+                The existing processing pipeline transforms raw scores
+                into computed grade results.
+            </li>
+            <li>
+                Reports and visualizations are intended to present
+                processed information to users.
+            </li>
+        </ul>
+    </div>
+
+</div>
+{% endblock %}
