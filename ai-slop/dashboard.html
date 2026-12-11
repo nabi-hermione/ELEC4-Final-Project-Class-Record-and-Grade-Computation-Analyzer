@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Record Analyzer | Dashboard</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: #f5f7fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: #17233d;
+            color: white;
+            padding: 25px 15px;
+        }
+
+        .sidebar a {
+            color: #aab6cc;
+            text-decoration: none;
+            display: block;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #3157d5;
+            color: white;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .summary-card {
+            border: none;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.04);
+        }
+
+        .summary-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 22px;
+        }
+
+        .content-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.04);
+        }
+
+        .table th {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+            background: #f8fafc;
+        }
+
+        .table td {
+            vertical-align: middle;
+            font-size: 14px;
+        }
+
+        .student-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #edf2ff;
+            color: #3157d5;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .main-content {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- SIDEBAR -->
+        <aside class="col-md-2 sidebar">
+            <h5 class="fw-bold mb-4">
+                <i class="bi bi-mortarboard-fill me-2"></i> Class Analyzer
+            </h5>
+
+            <small class="text-uppercase text-secondary">Main Menu</small>
+
+            <a href="#" class="active mt-2">
+                <i class="bi bi-grid me-2"></i> Dashboard
+            </a>
+            <a href="#">
+                <i class="bi bi-people me-2"></i> Students
+            </a>
+            <a href="#">
+                <i class="bi bi-journal-text me-2"></i> Class Records
+            </a>
+            <a href="#">
+                <i class="bi bi-clipboard-check me-2"></i> Assessments
+            </a>
+            <a href="#">
+                <i class="bi bi-calculator me-2"></i> Grade Computation
+            </a>
+            <a href="#">
+                <i class="bi bi-bar-chart me-2"></i> Reports
+            </a>
+
+            <hr class="border-secondary my-4">
+
+            <small class="text-uppercase text-secondary">System</small>
+
+            <a href="#">
+                <i class="bi bi-gear me-2"></i> Settings
+            </a>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="col-md-10 main-content">
+
+            <!-- HEADER -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1">Dashboard</h3>
+                    <p class="text-muted mb-0">
+                        Welcome back! Here's your class performance overview.
+                    </p>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 mt-3 mt-md-0">
+                    <span class="badge bg-primary-subtle text-primary p-2">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        1st Semester | 2026-2027
+                    </span>
+                    <button class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-download me-1"></i> Export
+                    </button>
+                </div>
+            </div>
+
+            <!-- SUMMARY CARDS -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card summary-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="text-muted mb-1">Total Students</p>
+                                <h3 class="fw-bold mb-0">40</h3>
+                                <small class="text-success">Enrolled students</small>
+                            </div>
+                            <div class="summary-icon bg-primary-subtle text-primary">
+                                <i class="bi bi-people"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card summary-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="text-muted mb-1">Class Average</p>
+                                <h3 class="fw-bold mb-0">86.45</h3>
+                                <small class="text-success">Overall average</small>
+                            </div>
+                            <div class="summary-icon bg-success-subtle text-success">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card summary-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="text-muted mb-1">Passing Students</p>
+                                <h3 class="fw-bold mb-0">35</h3>
+                                <small class="text-success">87.5% passing rate</small>
+                            </div>
+                            <div class="summary-icon bg-info-subtle text-info">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card summary-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="text-muted mb-1">Failing Students</p>
+                                <h3 class="fw-bold mb-0">5</h3>
+                                <small class="text-danger">12.5% failure rate</small>
+                            </div>
+                            <div class="summary-icon bg-danger-subtle text-danger">
+                                <i class="bi bi-exclamation-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- CHART AND PERFORMANCE -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-lg-8">
+                    <div class="card content-card p-4 h-100">
+                        <div class="d-flex justify-content-between mb-3">
+                            <div>
+                                <h5 class="fw-bold mb-1">Grade Distribution</h5>
+                                <small class="text-muted">Number of students per grade range</small>
+                            </div>
+                            <span class="badge bg-light text-dark">Current Semester</span>
+                        </div>
+
+                        <canvas id="gradeChart" height="110"></canvas>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card content-card p-4 h-100">
+                        <h5 class="fw-bold mb-1">Class Performance</h5>
+                        <small class="text-muted">Passing vs. failing students</small>
+
+                        <div class="mt-4">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+
+                        <div class="d-flex justify-content-around mt-3">
+                            <div class="text-center">
+                                <h5 class="fw-bold text-success mb-0">87.5%</h5>
+                                <small class="text-muted">Passing</small>
+                            </div>
+                            <div class="text-center">
+                                <h5 class="fw-bold text-danger mb-0">12.5%</h5>
+                                <small class="text-muted">Failing</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- STUDENT GRADES TABLE -->
+            <div class="card content-card p-4">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-1">Student Grades</h5>
+                        <small class="text-muted">Overview of student academic performance</small>
+                    </div>
+
+                    <button class="btn btn-primary btn-sm mt-2 mt-md-0">
+                        <i class="bi bi-plus-lg me-1"></i> Add Student
+                    </button>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-5">
+                        <input type="text" class="form-control form-control-sm"
+                               placeholder="Search student...">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Prelim</th>
+                                <th>Midterm</th>
+                                <th>Final</th>
+                                <th>Final Grade</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>2026-001</td>
+                                <td><span class="student-avatar">JD</span>John Dela Cruz</td>
+                                <td>88</td>
+                                <td>90</td>
+                                <td>92</td>
+                                <td class="fw-bold">90.00</td>
+                                <td><span class="badge bg-success-subtle text-success">Passed</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>2026-002</td>
+                                <td><span class="student-avatar">MS</span>Maria Santos</td>
+                                <td>85</td>
+                                <td>87</td>
+                                <td>89</td>
+                                <td class="fw-bold">87.00</td>
+                                <td><span class="badge bg-success-subtle text-success">Passed</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>2026-003</td>
+                                <td><span class="student-avatar">PG</span>Pedro Garcia</td>
+                                <td>78</td>
+                                <td>80</td>
+                                <td>82</td>
+                                <td class="fw-bold">80.00</td>
+                                <td><span class="badge bg-success-subtle text-success">Passed</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>2026-004</td>
+                                <td><span class="student-avatar">AR</span>Ana Reyes</td>
+                                <td>65</td>
+                                <td>68</td>
+                                <td>70</td>
+                                <td class="fw-bold">67.67</td>
+                                <td><span class="badge bg-danger-subtle text-danger">Failed</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>2026-005</td>
+                                <td><span class="student-avatar">RL</span>Robert Lim</td>
+                                <td>91</td>
+                                <td>89</td>
+                                <td>94</td>
+                                <td class="fw-bold">91.33</td>
+                                <td><span class="badge bg-success-subtle text-success">Passed</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-muted">Showing 5 of 40 students</small>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary" disabled>Previous</button>
+                        <button class="btn btn-sm btn-primary">1</button>
+                        <button class="btn btn-sm btn-outline-secondary">2</button>
+                        <button class="btn btn-sm btn-outline-secondary">Next</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <footer class="text-center text-muted mt-4">
+                <small>Class Record and Grade Computation Analyzer &copy; 2026</small>
+            </footer>
+
+        </main>
+    </div>
+</div>
+
+<!-- CHART CONFIGURATION -->
+<script>
+    // Grade Distribution Chart
+    new Chart(document.getElementById('gradeChart'), {
+        type: 'bar',
+        data: {
+            labels: ['60-69', '70-79', '80-89', '90-100'],
+            datasets: [{
+                label: 'Number of Students',
+                data: [5, 8, 17, 10],
+                backgroundColor: [
+                    '#ef4444',
+                    '#f59e0b',
+                    '#3157d5',
+                    '#10b981'
+                ],
+                borderRadius: 6,
+                barThickness: 35
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 5 }
+                }
+            }
+        }
+    });
+
+    // Passing vs Failing Chart
+    new Chart(document.getElementById('performanceChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Passing', 'Failing'],
+            datasets: [{
+                data: [35, 5],
+                backgroundColor: ['#10b981', '#ef4444'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '72%',
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
