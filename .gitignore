@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Pipeline output
+data/class_record.db
+data/processed/*.csv
+data/processed/*.json
