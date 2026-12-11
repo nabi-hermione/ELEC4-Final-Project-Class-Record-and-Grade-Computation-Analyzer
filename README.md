@@ -141,6 +141,24 @@ The current frontend templates include:
 
 The frontend uses **HTML templates, CSS, and JavaScript**. Some displayed values and visualizations remain placeholders while backend integration is in progress.
 
+### Sign-in and Role Access
+
+The application has a demo sign-in page at `/login`. Student accounts are drawn from valid, unique student IDs in `data/raw/scores.csv`; students share the password configured with `STUDENT_PASSWORD`. Instructors use `INSTRUCTOR_USERNAME` and `INSTRUCTOR_PASSWORD`. After sign-in, students can view only their own computed grades, while instructors are directed to the existing dashboard and can access the instructor pages.
+
+Set `SECRET_KEY` to a long, random value before deployment. Set `SESSION_COOKIE_SECURE=true` when serving the site over HTTPS. For local development, the app generates an ephemeral session key if `SECRET_KEY` is not set.
+
+Example PowerShell setup for a local session:
+
+```powershell
+$env:SECRET_KEY = "replace-with-a-long-random-value"
+$env:STUDENT_PASSWORD = "set-a-demo-student-password"
+$env:INSTRUCTOR_USERNAME = "instructor"
+$env:INSTRUCTOR_PASSWORD = "set-a-demo-instructor-password"
+python server.py
+```
+
+This is a demo account setup, not an individual-password account system: all student IDs use the same `STUDENT_PASSWORD`. Use a persistent account store and per-user password hashes before using this for private or production grade access.
+
 ---
 
 ## 10. System Architecture
