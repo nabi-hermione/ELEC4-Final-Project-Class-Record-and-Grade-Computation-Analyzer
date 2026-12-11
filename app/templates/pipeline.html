@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Pipeline{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Processing Pipeline</h2>
+        <p class="text-muted mb-0">
+            Monitor the workflow used to acquire, validate, clean,
+            process, and store student grade records.
+        </p>
+    </div>
+
+    <!-- PIPELINE STATUS -->
+    <div class="content-card mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h5 class="fw-bold mb-1">Pipeline Status</h5>
+                <p class="text-muted small mb-0">
+                    Current execution information
+                </p>
+            </div>
+
+            <span class="badge text-bg-secondary px-3 py-2">
+                Awaiting Execution Data
+            </span>
+        </div>
+
+        <hr>
+
+        <div class="row g-3">
+            <div class="col-12 col-md-4">
+                <p class="text-muted small mb-1">Last Execution</p>
+                <h6 class="fw-semibold mb-0">—</h6>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <p class="text-muted small mb-1">Records Processed</p>
+                <h6 class="fw-semibold mb-0">—</h6>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <p class="text-muted small mb-1">Execution Duration</p>
+                <h6 class="fw-semibold mb-0">—</h6>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIPELINE STAGES -->
+    <div class="content-card mb-4">
+        <h5 class="fw-bold mb-1">Pipeline Stages</h5>
+        <p class="text-muted small mb-4">
+            Seven stages of the system workflow
+        </p>
+
+        <div class="row g-3">
+
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="border rounded-3 p-3 h-100">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="badge text-bg-primary">01</span>
+                        <h6 class="fw-bold mb-0">Acquire</h6>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        Reads and collects raw student score records
+                        from the input source.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="border rounded-3 p-3 h-100">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="badge text-bg-primary">02</span>
+                        <h6 class="fw-bold mb-0">Validate</h6>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        Checks input records for required fields,
+                        valid values, and data consistency.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="border rounded-3 p-3 h-100">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="badge text-bg-primary">03</span>
+                        <h6 class="fw-bold mb-0">Clean</h6>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        Prepares accepted records for grade computation
+                        and removes invalid or inconsistent data.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="border rounded-3 p-3 h-100">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="badge text-bg-primary">04</span>
+                        <h6 class="fw-bold mb-0">Process</h6>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        Computes student grades and class performance
+                        using the configured grading criteria.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="border rounded-3 p-3 h-100">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="badge text-bg-primary">05</span>
+                        <h6 class="fw-bold mb-0">Store</h6>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        Saves processed grades, pipeline logs,
+                        and generated reports.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="border rounded-3 p-3 h-100">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="badge text-bg-primary">06</span>
+                        <h6 class="fw-bold mb-0">Model</h6>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        Reserved stage in the proposed architecture.
+                        No separate model stage is currently implemented.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="border rounded-3 p-3 h-100">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="badge text-bg-primary">07</span>
+                        <h6 class="fw-bold mb-0">Serve and Visualize</h6>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        Planned presentation of processed results
+                        through the Flask interface, API, and visualizations.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- EXECUTION LOGS -->
+    <div class="content-card">
+        <h5 class="fw-bold mb-1">Execution Logs</h5>
+        <p class="text-muted small mb-3">
+            Pipeline stage results and execution details
+        </p>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Stage</th>
+                        <th>Status</th>
+                        <th>Duration</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            No execution logs available yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
