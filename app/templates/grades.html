@@ -5,11 +5,29 @@
 {% block content %}
 <div class="container-fluid py-4">
 
-    <div class="mb-4">
-        <h2 class="fw-bold mb-1">Grade Records</h2>
-        <p class="text-muted mb-0">
-            View and monitor student academic performance.
-        </p>
+    <!-- HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Grade Records</h2>
+            <p class="text-muted mb-0">
+                View and monitor student academic performance.
+            </p>
+        </div>
+
+        <span class="badge text-bg-warning px-3 py-2">
+            <i class="bi bi-info-circle me-1"></i>
+            SIMULATED DATA
+        </span>
+    </div>
+
+    <!-- NOTICE -->
+    <div class="alert alert-info d-flex gap-2 align-items-start">
+        <i class="bi bi-info-circle-fill mt-1"></i>
+        <div class="small">
+            <strong>Demonstration Mode</strong><br>
+            These are fictional sample student records for frontend testing.
+            Actual grades will come from the backend API.
+        </div>
     </div>
 
     <!-- FILTERS -->
@@ -17,24 +35,34 @@
         <div class="row g-3 align-items-end">
 
             <div class="col-12 col-md-5">
-                <label class="form-label fw-semibold">Search Student</label>
-                <input type="search" class="form-control"
-                       placeholder="Search by student name or ID">
+                <label for="studentSearch" class="form-label fw-semibold">
+                    Search Student
+                </label>
+                <input
+                    type="search"
+                    id="studentSearch"
+                    class="form-control"
+                    placeholder="Search by student name or ID"
+                >
             </div>
 
             <div class="col-12 col-md-3">
-                <label class="form-label fw-semibold">Term</label>
-                <select class="form-select">
-                    <option value="">All Terms</option>
+                <label for="termFilter" class="form-label fw-semibold">
+                    Term
+                </label>
+                <select id="termFilter" class="form-select">
+                    <option value="all">All Terms</option>
                     <option value="midterm">Midterm</option>
                     <option value="final">Final</option>
                 </select>
             </div>
 
             <div class="col-12 col-md-4">
-                <label class="form-label fw-semibold">Grade Status</label>
-                <select class="form-select">
-                    <option value="">All Results</option>
+                <label for="statusFilter" class="form-label fw-semibold">
+                    Grade Status
+                </label>
+                <select id="statusFilter" class="form-select">
+                    <option value="all">All Results</option>
                     <option value="passed">Passed</option>
                     <option value="failed">Failed</option>
                     <option value="inc">Incomplete</option>
@@ -42,11 +70,23 @@
             </div>
 
         </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <small class="text-muted" id="recordCount" aria-live="polite">
+                Showing 6 sample records
+            </small>
+
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="resetFilters">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                Reset Filters
+            </button>
+        </div>
     </div>
 
     <!-- GRADE TABLE -->
     <div class="content-card">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
                 <h5 class="fw-bold mb-1">Student Grade List</h5>
                 <p class="text-muted small mb-0">
@@ -56,12 +96,13 @@
 
             <span class="badge text-bg-light border px-3 py-2">
                 <i class="bi bi-database me-1"></i>
-                Awaiting API Data
+                Demo Records
             </span>
         </div>
 
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
+
                 <thead class="table-light">
                     <tr>
                         <th>Student ID</th>
@@ -74,19 +115,94 @@
                     </tr>
                 </thead>
 
-                <tbody>
-                    <tr>
-                        <td colspan="7" class="text-center text-muted py-5">
-                            <i class="bi bi-inbox display-6 d-block mb-2"></i>
-                            No grade records available yet.
-                            <div class="small mt-1">
-                                Student records will appear after API integration.
-                            </div>
-                        </td>
+                <tbody id="gradeTableBody">
+
+                    <tr data-name="maria santos" data-id="2026-001"
+                        data-term="final" data-status="passed">
+                        <td>2026-001</td>
+                        <td>Maria Santos</td>
+                        <td>88</td>
+                        <td>92</td>
+                        <td><strong>90</strong></td>
+                        <td>1.50</td>
+                        <td><span class="badge text-bg-success">Passed</span></td>
                     </tr>
+
+                    <tr data-name="juan dela cruz" data-id="2026-002"
+                        data-term="final" data-status="passed">
+                        <td>2026-002</td>
+                        <td>Juan Dela Cruz</td>
+                        <td>85</td>
+                        <td>89</td>
+                        <td><strong>87</strong></td>
+                        <td>1.75</td>
+                        <td><span class="badge text-bg-success">Passed</span></td>
+                    </tr>
+
+                    <tr data-name="ana reyes" data-id="2026-003"
+                        data-term="midterm" data-status="passed">
+                        <td>2026-003</td>
+                        <td>Ana Reyes</td>
+                        <td>91</td>
+                        <td>88</td>
+                        <td><strong>90</strong></td>
+                        <td>1.50</td>
+                        <td><span class="badge text-bg-success">Passed</span></td>
+                    </tr>
+
+                    <tr data-name="pedro garcia" data-id="2026-004"
+                        data-term="final" data-status="failed">
+                        <td>2026-004</td>
+                        <td>Pedro Garcia</td>
+                        <td>72</td>
+                        <td>68</td>
+                        <td><strong>70</strong></td>
+                        <td>5.00</td>
+                        <td><span class="badge text-bg-danger">Failed</span></td>
+                    </tr>
+
+                    <tr data-name="liza mendoza" data-id="2026-005"
+                        data-term="midterm" data-status="passed">
+                        <td>2026-005</td>
+                        <td>Liza Mendoza</td>
+                        <td>86</td>
+                        <td>84</td>
+                        <td><strong>85</strong></td>
+                        <td>2.00</td>
+                        <td><span class="badge text-bg-success">Passed</span></td>
+                    </tr>
+
+                    <tr data-name="carlo ramos" data-id="2026-006"
+                        data-term="final" data-status="inc">
+                        <td>2026-006</td>
+                        <td>Carlo Ramos</td>
+                        <td>82</td>
+                        <td>—</td>
+                        <td><strong>—</strong></td>
+                        <td>—</td>
+                        <td><span class="badge text-bg-warning">Incomplete</span></td>
+                    </tr>
+
                 </tbody>
+
             </table>
         </div>
+
+        <!-- EMPTY STATE -->
+        <div id="gradeEmptyState" class="text-center py-5 d-none">
+            <i class="bi bi-search display-5 text-secondary"></i>
+            <h6 class="fw-semibold mt-3">No matching records</h6>
+            <p class="text-muted small mb-0">
+                Try changing your search or filter selections.
+            </p>
+        </div>
+
+        <div class="border-top mt-3 pt-3">
+            <small class="text-muted">
+                Sample records only. Not actual student information.
+            </small>
+        </div>
+
     </div>
 
 </div>
