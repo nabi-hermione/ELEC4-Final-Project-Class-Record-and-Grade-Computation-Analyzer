@@ -1,0 +1,53 @@
+test_empty_class (test_grades.TestClassStatistics.test_empty_class) ... ok
+test_statistics (test_grades.TestClassStatistics.test_statistics) ... ok
+test_custom_weights_change_the_result (test_grades.TestFormulas.test_custom_weights_change_the_result) ... ok
+test_known_scores_give_known_grade (test_grades.TestFormulas.test_known_scores_give_known_grade) ... ok
+test_perfect_and_zero_scores (test_grades.TestFormulas.test_perfect_and_zero_scores) ... ok
+test_missing_file_uses_defaults (test_grades.TestGradingCriteria.test_missing_file_uses_defaults) ... ok
+test_negative_weight_is_rejected (test_grades.TestGradingCriteria.test_negative_weight_is_rejected) ... ok
+test_weights_must_total_100 (test_grades.TestGradingCriteria.test_weights_must_total_100) ... ok
+test_average_of_nested_scores (test_grades.TestRecursion.test_average_of_nested_scores) ... ok
+test_recursive_sum_empty_list_is_base_case (test_grades.TestRecursion.test_recursive_sum_empty_list_is_base_case) ... ok
+test_recursive_sum_nested_lists (test_grades.TestRecursion.test_recursive_sum_nested_lists) ... ok
+test_no_grade_is_incomplete (test_grades.TestRemark.test_no_grade_is_incomplete) ... ok
+test_passed_and_failed (test_grades.TestRemark.test_passed_and_failed) ... ok
+test_boundary_rounds_half_up (test_grades.TestTransmutation.test_boundary_rounds_half_up) ... ok
+test_every_row_of_the_table (test_grades.TestTransmutation.test_every_row_of_the_table) ... ok
+test_header_only_file_raises_data_source_error (test_pipeline.TestAcquireStage.test_header_only_file_raises_data_source_error) ... ok
+test_missing_file_raises_data_source_error (test_pipeline.TestAcquireStage.test_missing_file_raises_data_source_error) ... ok
+test_reads_all_rows (test_pipeline.TestAcquireStage.test_reads_all_rows) ... ok
+test_sample_csv_has_at_least_20_rows (test_pipeline.TestAcquireStage.test_sample_csv_has_at_least_20_rows) ... ok
+test_clean_name_extra_spaces (test_pipeline.TestCleanStage.test_clean_name_extra_spaces) ... ok
+test_empty_list_gives_empty_list (test_pipeline.TestCleanStage.test_empty_list_gives_empty_list) ... ok
+test_raises_on_wrong_input_type (test_pipeline.TestCleanStage.test_raises_on_wrong_input_type) ... ok
+test_removes_duplicate_ids_keeps_first (test_pipeline.TestCleanStage.test_removes_duplicate_ids_keeps_first) ... ok
+test_trims_and_fixes_capitals (test_pipeline.TestCleanStage.test_trims_and_fixes_capitals) ... ok
+test_base_run_must_be_overridden (test_pipeline.TestPipelineStageBase.test_base_run_must_be_overridden) ... ok
+test_every_stage_is_a_pipeline_stage (test_pipeline.TestPipelineStageBase.test_every_stage_is_a_pipeline_stage) ... ok
+test_execute_logs_records_in_and_out (test_pipeline.TestPipelineStageBase.test_execute_logs_records_in_and_out) ... ok
+test_execute_marks_failed_stage (test_pipeline.TestPipelineStageBase.test_execute_marks_failed_stage) ... ok
+test_computes_grade_and_remark (test_pipeline.TestProcessStage.test_computes_grade_and_remark) ... ok
+test_exactly_75_passes (test_pipeline.TestProcessStage.test_exactly_75_passes) ... ok
+test_low_scores_fail (test_pipeline.TestProcessStage.test_low_scores_fail) ... ok
+test_raises_on_wrong_input_type (test_pipeline.TestProcessStage.test_raises_on_wrong_input_type) ... ok
+test_statistics_are_computed (test_pipeline.TestProcessStage.test_statistics_are_computed) ... ok
+test_student_grade_term_method (test_pipeline.TestProcessStage.test_student_grade_term_method) ... ok
+test_full_run_logs_every_stage (test_pipeline.TestRunPipeline.test_full_run_logs_every_stage) ... ok
+test_missing_csv_fails_and_marks_stages (test_pipeline.TestRunPipeline.test_missing_csv_fails_and_marks_stages) ... ok
+test_empty_results_still_writes_header_only_report (test_pipeline.TestStoreStage.test_empty_results_still_writes_header_only_report) ... ok
+test_raises_on_wrong_input_type (test_pipeline.TestStoreStage.test_raises_on_wrong_input_type) ... ok
+test_running_twice_does_not_duplicate (test_pipeline.TestStoreStage.test_running_twice_does_not_duplicate) ... ok
+test_saves_grades_and_report (test_pipeline.TestStoreStage.test_saves_grades_and_report) ... ok
+test_bad_rows_are_rejected_with_reason (test_pipeline.TestValidateStage.test_bad_rows_are_rejected_with_reason) ... ok
+test_blank_score_is_missing_field (test_pipeline.TestValidateStage.test_blank_score_is_missing_field) ... ok
+test_boundary_scores (test_pipeline.TestValidateStage.test_boundary_scores) ... ok
+test_custom_errors_are_pipeline_errors (test_pipeline.TestValidateStage.test_custom_errors_are_pipeline_errors) ... ok
+test_good_row_passes_and_scores_become_numbers (test_pipeline.TestValidateStage.test_good_row_passes_and_scores_become_numbers) ... ok
+test_invalid_score_error (test_pipeline.TestValidateStage.test_invalid_score_error) ... ok
+test_missing_field_error (test_pipeline.TestValidateStage.test_missing_field_error) ... ok
+test_raises_on_wrong_input_type (test_pipeline.TestValidateStage.test_raises_on_wrong_input_type) ... ok
+
+----------------------------------------------------------------------
+Ran 48 tests in 0.630s
+
+OK
