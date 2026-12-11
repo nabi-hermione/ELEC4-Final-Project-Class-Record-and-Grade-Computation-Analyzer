@@ -43,6 +43,24 @@
                 <span>Grades</span>
             </a>
 
+            <a href="{{ url_for('class_record') }}"
+               class="nav-link {% if request.endpoint == 'class_record' %}active{% endif %}">
+                <i class="bi bi-journal-text"></i>
+                <span>Class Record</span>
+            </a>
+
+            <a href="{{ url_for('upload') }}"
+               class="nav-link {% if request.endpoint == 'upload' %}active{% endif %}">
+                <i class="bi bi-cloud-arrow-up"></i>
+                <span>CSV Upload</span>
+            </a>
+
+            <a href="{{ url_for('criteria') }}"
+               class="nav-link {% if request.endpoint == 'criteria' %}active{% endif %}">
+                <i class="bi bi-sliders"></i>
+                <span>Grading Criteria</span>
+            </a>
+
             <a href="{{ url_for('statistics') }}"
                class="nav-link {% if request.endpoint == 'statistics' %}active{% endif %}">
                 <i class="bi bi-bar-chart"></i>

@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Class Record{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Class Record</h2>
+            <p class="text-muted mb-0">
+                View student scores, computed grades, and academic standing.
+            </p>
+        </div>
+
+        <span class="badge bg-warning text-dark px-3 py-2">
+            SIMULATED DATA
+        </span>
+    </div>
+
+    <div class="alert alert-info border-0">
+        <i class="bi bi-info-circle me-2"></i>
+        This page uses fictional sample records. Actual grades and transmuted
+        results will be connected to the backend and grading pipeline when available.
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="content-card h-100">
+                <small class="text-muted">Total Students</small>
+                <h3 class="fw-bold mb-0 mt-2">6</h3>
+                <small class="text-muted">Sample class records</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="content-card h-100">
+                <small class="text-muted">Class Average</small>
+                <h3 class="fw-bold mb-0 mt-2">86.4</h3>
+                <small class="text-muted">Illustrative value</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="content-card h-100">
+                <small class="text-muted">Passed</small>
+                <h3 class="fw-bold text-success mb-0 mt-2">5</h3>
+                <small class="text-muted">Sample results</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="content-card h-100">
+                <small class="text-muted">Failed</small>
+                <h3 class="fw-bold text-danger mb-0 mt-2">1</h3>
+                <small class="text-muted">Sample results</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FILTERS AND TABLE -->
+    <div class="content-card mb-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+                <h5 class="fw-bold mb-1">Student Grade Records</h5>
+                <small class="text-muted">Search and filter the sample class list.</small>
+            </div>
+
+            <button class="btn btn-outline-success" id="exportClassRecord">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+                Export CSV
+            </button>
+        </div>
+
+        <div class="row g-2 mb-3">
+
+            <div class="col-md-6">
+                <input
+                    type="search"
+                    class="form-control"
+                    id="recordSearch"
+                    placeholder="Search student name or ID..."
+                >
+            </div>
+
+            <div class="col-md-3">
+                <select class="form-select" id="recordStatus">
+                    <option value="all">All Statuses</option>
+                    <option value="passed">Passed</option>
+                    <option value="failed">Failed</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <button class="btn btn-outline-secondary w-100" id="resetRecordFilters">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                    Reset Filters
+                </button>
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <small class="text-muted" id="recordCount">
+                Showing 6 of 6 sample records
+            </small>
+            <small class="text-muted">Preliminary / Final Grade</small>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="classRecordTable">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Quiz</th>
+                        <th>Assignment</th>
+                        <th>Exam</th>
+                        <th>Computed Grade</th>
+                        <th>Transmuted Grade</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="classRecordBody">
+
+                    <tr data-name="maria santos" data-id="2026-001" data-status="passed">
+                        <td>2026-001</td>
+                        <td>Maria Santos</td>
+                        <td>90</td>
+                        <td>88</td>
+                        <td>92</td>
+                        <td>90.0</td>
+                        <td>94</td>
+                        <td><span class="badge bg-success">Passed</span></td>
+                    </tr>
+
+                    <tr data-name="juan dela cruz" data-id="2026-002" data-status="passed">
+                        <td>2026-002</td>
+                        <td>Juan Dela Cruz</td>
+                        <td>85</td>
+                        <td>90</td>
+                        <td>87</td>
+                        <td>87.0</td>
+                        <td>91</td>
+                        <td><span class="badge bg-success">Passed</span></td>
+                    </tr>
+
+                    <tr data-name="ana reyes" data-id="2026-003" data-status="passed">
+                        <td>2026-003</td>
+                        <td>Ana Reyes</td>
+                        <td>95</td>
+                        <td>93</td>
+                        <td>96</td>
+                        <td>94.8</td>
+                        <td>97</td>
+                        <td><span class="badge bg-success">Passed</span></td>
+                    </tr>
+
+                    <tr data-name="pedro garcia" data-id="2026-004" data-status="passed">
+                        <td>2026-004</td>
+                        <td>Pedro Garcia</td>
+                        <td>80</td>
+                        <td>84</td>
+                        <td>82</td>
+                        <td>82.0</td>
+                        <td>86</td>
+                        <td><span class="badge bg-success">Passed</span></td>
+                    </tr>
+
+                    <tr data-name="liza mendoza" data-id="2026-005" data-status="passed">
+                        <td>2026-005</td>
+                        <td>Liza Mendoza</td>
+                        <td>88</td>
+                        <td>86</td>
+                        <td>90</td>
+                        <td>88.0</td>
+                        <td>92</td>
+                        <td><span class="badge bg-success">Passed</span></td>
+                    </tr>
+
+                    <tr data-name="carlo ramos" data-id="2026-006" data-status="failed">
+                        <td>2026-006</td>
+                        <td>Carlo Ramos</td>
+                        <td>65</td>
+                        <td>68</td>
+                        <td>60</td>
+                        <td>63.9</td>
+                        <td>68</td>
+                        <td><span class="badge bg-danger">Failed</span></td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div id="recordEmptyState" class="text-center py-4 d-none">
+            <i class="bi bi-search display-5 text-muted"></i>
+            <h6 class="fw-bold mt-3">No Records Found</h6>
+            <p class="text-muted mb-0">
+                Try changing your search or filter.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- INFORMATION -->
+    <div class="content-card">
+        <h6 class="fw-bold mb-2">
+            <i class="bi bi-info-circle me-2"></i>
+            Grade Information
+        </h6>
+
+        <p class="small text-muted mb-0">
+            Computed and transmuted grades shown above are illustrative sample
+            values only. The actual grading formula, transmutation table, and
+            passing threshold must follow the approved course grading criteria
+            and Member 2's computation pipeline.
+        </p>
+    </div>
+
+</div>
+{% endblock %}

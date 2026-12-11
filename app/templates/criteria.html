@@ -1,0 +1,419 @@
+{% extends "base.html" %}
+
+{% block title %}Grading Criteria{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Grading Criteria Setup</h2>
+            <p class="text-muted mb-0">
+                Configure the percentage weights used in grade computation.
+            </p>
+        </div>
+
+        <span class="badge bg-warning text-dark px-3 py-2">
+            DEMONSTRATION ONLY
+        </span>
+    </div>
+
+    <div class="alert alert-info border-0">
+        <i class="bi bi-info-circle me-2"></i>
+        This is a frontend demonstration. Changes are temporary and are not
+        saved to the database or connected to the actual grade computation pipeline.
+    </div>
+
+    <!-- GRADING OVERVIEW -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="content-card h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-primary-subtle text-primary p-3">
+                        <i class="bi bi-ui-checks fs-4"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted">Assessment Components</small>
+                        <h4 class="fw-bold mb-0">3</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="content-card h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-success-subtle text-success p-3">
+                        <i class="bi bi-bullseye fs-4"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted">Required Total Weight</small>
+                        <h4 class="fw-bold mb-0">100%</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="content-card h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-info-subtle text-info p-3">
+                        <i class="bi bi-calculator fs-4"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted">Current Total Weight</small>
+                        <h4 class="fw-bold mb-0" id="summaryTotal">100%</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CRITERIA FORM -->
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+            <div class="content-card">
+
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-1">Assessment Weight Distribution</h5>
+                    <p class="text-muted small mb-0">
+                        Assign a percentage weight to each grading component.
+                        The combined value must equal 100%.
+                    </p>
+                </div>
+
+                <form id="criteriaForm" novalidate>
+
+                    <!-- QUIZ -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="quizWeight" class="form-label fw-semibold mb-0">
+                                <i class="bi bi-question-circle text-primary me-2"></i>
+                                Quizzes
+                            </label>
+                            <span class="badge bg-primary-subtle text-primary" id="quizLabel">
+                                30%
+                            </span>
+                        </div>
+
+                        <input
+                            type="range"
+                            class="form-range"
+                            id="quizWeight"
+                            min="0"
+                            max="100"
+                            value="30"
+                        >
+
+                        <div class="d-flex align-items-center gap-2">
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="quizNumber"
+                                min="0"
+                                max="100"
+                                value="30"
+                                required
+                            >
+                            <span class="text-muted">%</span>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- ASSIGNMENT -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="assignmentWeight" class="form-label fw-semibold mb-0">
+                                <i class="bi bi-journal-text text-success me-2"></i>
+                                Assignments
+                            </label>
+                            <span class="badge bg-success-subtle text-success" id="assignmentLabel">
+                                30%
+                            </span>
+                        </div>
+
+                        <input
+                            type="range"
+                            class="form-range"
+                            id="assignmentWeight"
+                            min="0"
+                            max="100"
+                            value="30"
+                        >
+
+                        <div class="d-flex align-items-center gap-2">
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="assignmentNumber"
+                                min="0"
+                                max="100"
+                                value="30"
+                                required
+                            >
+                            <span class="text-muted">%</span>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- EXAM -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="examWeight" class="form-label fw-semibold mb-0">
+                                <i class="bi bi-file-earmark-text text-warning me-2"></i>
+                                Examinations
+                            </label>
+                            <span class="badge bg-warning-subtle text-dark" id="examLabel">
+                                40%
+                            </span>
+                        </div>
+
+                        <input
+                            type="range"
+                            class="form-range"
+                            id="examWeight"
+                            min="0"
+                            max="100"
+                            value="40"
+                        >
+
+                        <div class="d-flex align-items-center gap-2">
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="examNumber"
+                                min="0"
+                                max="100"
+                                value="40"
+                                required
+                            >
+                            <span class="text-muted">%</span>
+                        </div>
+                    </div>
+
+                    <!-- TOTAL -->
+                    <div class="rounded-3 bg-light p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Total Weight</strong>
+                            <h4 class="fw-bold mb-0" id="totalWeight">100%</h4>
+                        </div>
+
+                        <div class="progress" style="height: 12px;">
+                            <div
+                                class="progress-bar bg-primary"
+                                id="totalProgress"
+                                role="progressbar"
+                                style="width: 100%;"
+                            ></div>
+                        </div>
+
+                        <small id="weightMessage" class="text-success mt-2 d-block">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Total weight is valid.
+                        </small>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary" id="saveCriteria">
+                            <i class="bi bi-save me-1"></i>
+                            Save Changes
+                        </button>
+
+                        <button type="button" class="btn btn-outline-secondary" id="resetCriteria">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                            Reset Defaults
+                        </button>
+                    </div>
+
+                </form>
+
+                <div id="criteriaResult" class="alert alert-success d-none mt-3" role="status"></div>
+
+            </div>
+        </div>
+
+        <!-- SIDE INFORMATION -->
+        <div class="col-lg-4">
+
+            <div class="content-card mb-4">
+                <h6 class="fw-bold mb-3">
+                    <i class="bi bi-pie-chart me-2"></i>
+                    Weight Distribution
+                </h6>
+
+                <div class="progress mb-3" style="height: 22px;">
+                    <div class="progress-bar bg-primary" id="quizBar"
+                         style="width: 30%;" title="Quizzes"></div>
+                    <div class="progress-bar bg-success" id="assignmentBar"
+                         style="width: 30%;" title="Assignments"></div>
+                    <div class="progress-bar bg-warning" id="examBar"
+                         style="width: 40%;" title="Examinations"></div>
+                </div>
+
+                <div class="d-flex justify-content-between small mb-2">
+                    <span><i class="bi bi-square-fill text-primary me-2"></i>Quizzes</span>
+                    <strong id="quizSideLabel">30%</strong>
+                </div>
+
+                <div class="d-flex justify-content-between small mb-2">
+                    <span><i class="bi bi-square-fill text-success me-2"></i>Assignments</span>
+                    <strong id="assignmentSideLabel">30%</strong>
+                </div>
+
+                <div class="d-flex justify-content-between small">
+                    <span><i class="bi bi-square-fill text-warning me-2"></i>Examinations</span>
+                    <strong id="examSideLabel">40%</strong>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <h6 class="fw-bold mb-3">
+                    <i class="bi bi-lightbulb me-2"></i>
+                    Configuration Guidelines
+                </h6>
+
+                <ul class="small text-muted ps-3 mb-0">
+                    <li class="mb-2">All component weights must be between 0% and 100%.</li>
+                    <li class="mb-2">The combined percentage must equal exactly 100%.</li>
+                    <li class="mb-2">Review the distribution before saving.</li>
+                    <li>Coordinate changes with the grading computation rules.</li>
+                </ul>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const components = [
+        {
+            range: document.getElementById("quizWeight"),
+            number: document.getElementById("quizNumber"),
+            label: document.getElementById("quizLabel"),
+            sideLabel: document.getElementById("quizSideLabel"),
+            bar: document.getElementById("quizBar")
+        },
+        {
+            range: document.getElementById("assignmentWeight"),
+            number: document.getElementById("assignmentNumber"),
+            label: document.getElementById("assignmentLabel"),
+            sideLabel: document.getElementById("assignmentSideLabel"),
+            bar: document.getElementById("assignmentBar")
+        },
+        {
+            range: document.getElementById("examWeight"),
+            number: document.getElementById("examNumber"),
+            label: document.getElementById("examLabel"),
+            sideLabel: document.getElementById("examSideLabel"),
+            bar: document.getElementById("examBar")
+        }
+    ];
+
+    const totalWeight = document.getElementById("totalWeight");
+    const summaryTotal = document.getElementById("summaryTotal");
+    const totalProgress = document.getElementById("totalProgress");
+    const weightMessage = document.getElementById("weightMessage");
+    const saveButton = document.getElementById("saveCriteria");
+    const result = document.getElementById("criteriaResult");
+    const form = document.getElementById("criteriaForm");
+
+    function updateDisplay() {
+        let total = 0;
+        let allValid = true;
+
+        components.forEach(component => {
+            const value = Number(component.number.value);
+            const valid =
+                component.number.value !== "" &&
+                Number.isInteger(value) &&
+                value >= 0 &&
+                value <= 100;
+
+            if (!valid) {
+                allValid = false;
+                component.number.classList.add("is-invalid");
+                return;
+            }
+
+            component.number.classList.remove("is-invalid");
+            total += value;
+
+            component.range.value = value;
+            component.label.textContent = value + "%";
+            component.sideLabel.textContent = value + "%";
+            component.bar.style.width = value + "%";
+        });
+
+        totalWeight.textContent = total + "%";
+        summaryTotal.textContent = total + "%";
+        totalProgress.style.width = Math.min(total, 100) + "%";
+
+        if (total === 100 && allValid) {
+            weightMessage.className = "text-success mt-2 d-block";
+            weightMessage.textContent = "Total weight is valid.";
+            totalProgress.className = "progress-bar bg-success";
+        } else {
+            weightMessage.className = "text-danger mt-2 d-block";
+            weightMessage.textContent = allValid
+                ? "Total weight must equal 100%."
+                : "Enter valid whole-number percentages from 0 to 100.";
+
+            totalProgress.className = "progress-bar bg-danger";
+        }
+
+        saveButton.disabled = !(total === 100 && allValid);
+    }
+
+    components.forEach(component => {
+        component.range.addEventListener("input", function () {
+            component.number.value = component.range.value;
+            result.classList.add("d-none");
+            updateDisplay();
+        });
+
+        component.number.addEventListener("input", function () {
+            component.range.value = component.number.value;
+            result.classList.add("d-none");
+            updateDisplay();
+        });
+    });
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        updateDisplay();
+
+        if (saveButton.disabled) return;
+
+        result.textContent =
+            "Demonstration successful: the grading criteria total 100%. " +
+            "Changes have not been saved to the database.";
+
+        result.classList.remove("d-none");
+    });
+
+    document.getElementById("resetCriteria").addEventListener("click", function () {
+        const defaults = [30, 30, 40];
+
+        components.forEach((component, index) => {
+            component.number.value = defaults[index];
+            component.range.value = defaults[index];
+        });
+
+        result.classList.add("d-none");
+        updateDisplay();
+    });
+
+    updateDisplay();
+});
+</script>
+{% endblock %}
