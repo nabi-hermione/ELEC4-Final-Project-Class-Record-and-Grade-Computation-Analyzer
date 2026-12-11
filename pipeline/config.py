@@ -8,7 +8,7 @@ import os
 
 DEFAULT_CRITERIA_PATH = os.path.join("config", "grading_criteria.json")
 
-# Default values (common PH college practice). Confirm with the instructor.
+# Default values (common PH college practice)
 DEFAULT_CRITERIA = {
     "weights": {"class_standing": 30, "exam": 40, "project": 30},
     "term_weights": {"midterm": 50, "final": 50},
