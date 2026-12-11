@@ -1,6 +1,22 @@
-# ELEC4-Final-Project-Class-Record-and-Grade-Computation-Analyzer
+# Class Record and Grade Computation Analyzer
 
-# Inoue parts for the README (sections 6, 7 and 13)
+A web system that imports class scores, computes weighted and transmuted grades automatically, and shows class statistics and grade reports.
+
+**Live URL:** (ilagay dito ang Render link kapag na-deploy na)
+
+### Problem statement
+Instructors keep class records in spreadsheets where formulas break easily when rows or columns change, which leads to wrong grades. Students also cannot see how their final grade was computed.
+
+### Objectives
+- Import student scores from a CSV file and validate them.
+- Let instructors set the grading criteria (component weights).
+- Compute weighted grades, transmute them to the 1.00–5.00 scale, and mark each student Passed or Failed automatically.
+- Show class statistics (average, highest, lowest, passing rate).
+- Export a grade report that students and instructors can check.
+
+### Intended users
+- **Instructors:** upload scores, set grading criteria, view statistics and export grade reports.
+- **Students:** view their own grades and how each grade was computed.
 
 ## 6. Processing pipeline
 
@@ -67,3 +83,11 @@ Pipeline tests:
 Sample data: `data/raw/scores.csv` has 30 rows (25 good fake students and 5 bad rows on purpose).
 
 ![Test results](docs/screenshots/test-results.png)
+
+## 17. Contributors
+
+| Name | GitHub username | Role |
+|------|-----------------|------|
+| Nathalie Kate L. Torio | [@k8trio](https://github.com/k8trio) | Backend: Flask app, database, REST API, deployment |
+| Kate Diane G. Inoue | [@nabi-hermione](https://github.com/nabi-hermione) | Processing pipeline and grade computation |
+| Raphael Russel T. Rico | [@russelraphael3-design](https://github.com/russelraphael3-design) | Frontend: pages, statistics, external API |
