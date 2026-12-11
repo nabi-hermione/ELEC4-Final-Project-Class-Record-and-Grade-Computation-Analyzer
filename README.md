@@ -198,30 +198,56 @@ Sample data: `data/raw/scores.csv` has 30 rows (25 good fake students and 5 bad 
 
 ![Test results](docs/screenshots/test-results.png)
 
+
 ## 15. AI Slop Comparison
 
-The project includes an **AI Slop Comparison** activity to demonstrate the difference between quickly generated interface code and more structured, maintainable frontend code.
+The project includes an **AI Slop Comparison** activity that evaluates quickly generated frontend examples against the improved project implementation.
 
 ### AI-Generated Interface Examples
 
-Two AI-generated interface examples were created:
+Two original interface examples were created:
 
-- **Dashboard Interface** – An AI-generated dashboard layout showing summary cards, a student grades table, and a grade distribution chart.
-- **CSV Score Upload Interface** – An AI-generated page layout featuring a CSV file input, upload button, CSV format instructions, and preview table.
+- **Dashboard Interface** – Displays summary cards, a student grades table, and grade distribution charts.
+- **CSV Score Upload Interface** – Includes a CSV file input, upload controls, format instructions, and a preview table.
 
-The examples are stored in the `ai-slop/` directory, together with desktop and mobile screenshots.
+The original examples are preserved in the `ai-slop/` directory, together with their desktop and mobile screenshots.
 
-### Comparison Objectives
+### Code Quality Comparison
 
-The comparison focuses on:
+The comparison evaluates ten software quality criteria:
 
-- Code organization and readability.
-- Consistent interface structure.
-- Input validation and error handling.
-- Maintainability and future improvements.
-- The importance of reviewing and testing AI-generated code.
+1. Code structure
+2. Readability
+3. Input validation
+4. Error handling
+5. Security
+6. Accessibility
+7. Responsiveness
+8. Performance
+9. Testing
+10. Documentation
 
-> **Note:** AI-generated code serves as a starting point and should be reviewed, tested, and improved before being used in an actual application.
+The comparison identifies actual implementation differences, including the improved CSV parser, file-size checks, required-field validation, score-range validation, visible error messages, and limited preview rows.
+
+### Testing Evidence
+
+The project includes automated tests for:
+
+- Grade computation and statistics (`tests/test_grades.py`)
+- Data processing pipeline (`tests/test_pipeline.py`)
+- External chart service (`tests/test_services.py`)
+
+The project test suite completed with **53 tests passed**. These tests cover project logic and services, not separate automated UI test suites for both frontend versions.
+
+### Screenshots
+
+Original AI Slop screenshots are preserved in `ai-slop/screenshots/` and copied to `app/static/images/ai-slop/` for display on the AI Slop Comparison page.
+
+### Important Notes
+
+- The original AI Slop examples are for comparison and are not part of the deployed application.
+- The improved CSV upload page currently performs demonstration validation only. It does not save records to the database.
+- AI-generated code should be reviewed, tested, and improved before being used in an actual application.
 
 ## 16. Project Directory Structure
 
