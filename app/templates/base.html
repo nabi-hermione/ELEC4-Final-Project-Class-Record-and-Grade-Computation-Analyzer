@@ -131,9 +131,9 @@
                     {{ session.get("role", "Instructor")|title }}:
                     {{ session.get("student_id", session.get("user_id", "")) }}
                 </small>
-                <form method="post" action="{{ url_for('logout') }}" class="ms-2">
+                <form action="/logout" method="POST" style="display:inline">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button class="btn btn-outline-secondary btn-sm" type="submit">Sign out</button>
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Sign out</button>
                 </form>
             </div>
 
