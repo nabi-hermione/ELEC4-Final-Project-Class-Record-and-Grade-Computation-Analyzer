@@ -124,6 +124,28 @@ Run it: `python -m pipeline.run`
 
 Member 1 and Member 3 should add rows for the topics in their own files (models, API, pages).
 
+## 8. REST API
+
+The API uses JSON and consistent `{ "error": "message" }` error responses.
+Instructor endpoints require an instructor session. Student grade endpoints require a
+student session. Mutating API requests require the `X-CSRF-Token` header.
+
+| Method | Path | Description | Request body | Role |
+|---|---|---|---|---|
+| GET | `/api/users` | List users | None | Instructor |
+| POST | `/api/users` | Create a user | `username`, `password`, `role`, `full_name` | Instructor |
+| GET/PUT/DELETE | `/api/users/<id>` | Read, edit, or delete a user | PUT fields | Instructor |
+| GET/POST | `/api/classes` | List or create classes | `code`, `name`, `instructor_id` | Instructor |
+| GET/PUT/DELETE | `/api/classes/<id>` | Read, edit, or delete a class | PUT fields | Instructor |
+| GET/POST | `/api/scores` | List or create score rows | Score component fields | Instructor |
+| GET/PUT/DELETE | `/api/scores/<id>` | Read, edit, or delete a score row | PUT fields | Instructor |
+| GET/POST | `/api/grading-criteria` | List or create criteria | `class_id`, `weights`, `term_weights` | Instructor |
+| GET/PUT/DELETE | `/api/grading-criteria/<id>` | Read, edit, or delete criteria | PUT fields | Instructor |
+| GET | `/api/grades` | List class grades | None | Instructor |
+| GET | `/api/grades/my` | List the signed-in student's grades | None | Student |
+| GET | `/api/statistics/<class_id>` | Class statistics | None | Instructor |
+| GET | `/api/reports/<class_id>.csv` | Download a CSV report | None | Instructor |
+
 ## 9. Frontend Pages
 
 The frontend provides the interface for viewing and understanding the information produced by the grade computation system.
@@ -202,6 +224,38 @@ These visualizations are intended to help instructors understand and evaluate th
 
 > **Note:** QuickChart integration is currently planned. The dashboard and statistics templates contain placeholders while the required grade data and API integration are being prepared.
 
+## 12. Database setup and sample data
+
+The app uses PostgreSQL when `DATABASE_URL` is set. For local development it uses
+`data/class_record.db` through SQLite.
+
+### Render PostgreSQL
+
+1. In Render, create a PostgreSQL database.
+2. Open the database's **Connect** page and copy the **Internal Database URL**.
+3. In the Render web service, add `DATABASE_URL` with that internal URL.
+4. Add `SECRET_KEY` and `SESSION_COOKIE_SECURE=true`.
+5. Redeploy the web service. The app creates the tables and seeds fake records
+   automatically when the database is empty.
+
+To inspect the live database, open the PostgreSQL database in Render and use
+**Connect** -> **PSQL Command**, or use the External Database URL in pgAdmin,
+DBeaver, or another PostgreSQL client.
+
+Local seed command:
+
+```powershell
+python -m scripts.seed
+```
+
+The seed creates 25 fake instructors, 25 fake students, 25 classes, 25 grading
+criteria rows, 25 scores rows, and 25 grade rows.
+
+| Role | Username | Password |
+|---|---|---|
+| Instructor | `instructor01` | `demo1234` |
+| Student | `student01` | `demo1234` |
+
 ## 13. Testing
 
 Run all tests: `python -m unittest discover -s tests -v`
@@ -216,6 +270,19 @@ Sample data: `data/raw/scores.csv` has 30 rows (25 good fake students and 5 bad 
 
 ![Test results](docs/screenshots/test-results.png)
 
+## 14. Deployment
+
+The Render web service uses:
+
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn app:app`
+- Environment variable: `DATABASE_URL` from the Render PostgreSQL database
+- Environment variables: `SECRET_KEY`, `SESSION_COOKIE_SECURE=true`
+
+The app creates its schema and seed records at startup. Render PostgreSQL is
+persistent, so the database does not disappear when the web service restarts.
+The live URL must be placed in the README, repository About box, and presentation
+sign-up sheet.
 
 ## 15. AI Slop Comparison
 
@@ -255,7 +322,7 @@ The project includes automated tests for:
 - Data processing pipeline (`tests/test_pipeline.py`)
 - External chart service (`tests/test_services.py`)
 
-The project test suite completed with **53 tests passed**. These tests cover project logic and services, not separate automated UI test suites for both frontend versions.
+The project test suite completed with **67 tests passed**. These tests cover project logic, services, authentication, and database API behavior.
 
 ### Screenshots
 
