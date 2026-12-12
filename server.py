@@ -151,8 +151,8 @@ def login():
         password = request.form.get("password", "")
 
         user = fetch_one(
-            "SELECT * FROM users WHERE username = ? AND is_active = 1",
-            (username,),
+            "SELECT * FROM users WHERE username = ? AND is_active = ?",
+            (username, True),
         )
         if role == "student" and user and user["role"] == "student":
             if check_password_hash(user["password_hash"], password):
