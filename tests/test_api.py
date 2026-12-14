@@ -204,9 +204,9 @@ class TestDatabaseApi(unittest.TestCase):
         student_id = f"U-{uuid.uuid4().hex[:6]}".upper()
         text = (
             "student_id,last_name,first_name,section,mid_quizzes,mid_exam,mid_project,"
-            "fin_quizzes,fin_exam,fin_project\n"
-            f"{student_id},Reyes,Ana,BSCPE-4A,80;90,85,88,82,86,90\n"
-            "2022-0099,Bad,Row,BSCPE-4A,80,150,88,82,86,90\n"
+            "fin_quizzes,fin_exam,fin_project,email\n"
+            f"{student_id},Reyes,Ana,BSCPE-4A,80;90,85,88,82,86,90,ana.reyes@example.com\n"
+            "2022-0099,Bad,Row,BSCPE-4A,80,150,88,82,86,90,\n"
         )
         response = self.client.post(
             "/api/pipeline/upload",
@@ -216,7 +216,7 @@ class TestDatabaseApi(unittest.TestCase):
         )
         body = response.get_json()
         grades = self.client.get(f"/api/grades?class_id={class_id}").get_json()
-        user = fetch_one("SELECT id FROM users WHERE username = ?", (student_id,))
+        user = fetch_one("SELECT id, email FROM users WHERE username = ?", (student_id,))
         execute("DELETE FROM scores WHERE class_id = ?", (class_id,))
         execute("DELETE FROM grades WHERE class_id = ?", (class_id,))
         execute("DELETE FROM users WHERE username = ?", (student_id,))
@@ -224,7 +224,9 @@ class TestDatabaseApi(unittest.TestCase):
         execute("DELETE FROM pipeline_runs WHERE run_id = ?", (body["run_id"],))
 
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(body["imported"], {"class_id": class_id, "added": 1, "updated": 0, "accounts_created": 1})
+        self.assertEqual(body["imported"], {"class_id": class_id, "added": 1, "updated": 0, "accounts_created": 1,
+                                            "emails_saved": 1})
+        self.assertEqual(user["email"], "ana.reyes@example.com")
         self.assertEqual(len(body["rejected_rows"]), 1)
         self.assertIsNotNone(user)
         self.assertEqual([row["student_username"] for row in grades], [student_id])

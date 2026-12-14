@@ -251,7 +251,9 @@ def grade_steps(row):
 # Public project pages: open without signing in, linked from the login page.
 @app.route("/architecture")
 def architecture():
-    return render_template("architecture.html")
+    from services.mailer import is_configured
+
+    return render_template("architecture.html", mail_on=is_configured())
 
 
 @app.route("/compare")
@@ -270,9 +272,9 @@ page("pipeline", "pipeline.html")
 
 # A ready-to-fill CSV with the right columns, offered on the CSV Upload page.
 SAMPLE_CSV = (
-    "student_id,last_name,first_name,section,mid_quizzes,mid_exam,mid_project,fin_quizzes,fin_exam,fin_project\n"
-    "2022-0001,Dela Cruz,Juan,BSCPE-4A,78;75;85,80,81,76;75;75,74,80\n"
-    "2022-0002,Santos,Maria,BSCPE-4A,90;80;88,88,76,79;84;84,81,80\n"
+    "student_id,last_name,first_name,section,mid_quizzes,mid_exam,mid_project,fin_quizzes,fin_exam,fin_project,email\n"
+    "2022-0001,Dela Cruz,Juan,BSCPE-4A,78;75;85,80,81,76;75;75,74,80,juan.delacruz@example.com\n"
+    "2022-0002,Santos,Maria,BSCPE-4A,90;80;88,88,76,79;84;84,81,80,\n"
 )
 
 

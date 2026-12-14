@@ -11,10 +11,12 @@
     <div class="toolbar">
         <label class="visually-hidden" for="class-select">Class</label>
         <select id="class-select" class="input input-sm" style="width:auto"></select>
+        <button class="btn" id="email-all" type="button" disabled>{{ icon('mail', 16) }} Email grades</button>
         <a class="btn" id="export" href="#" download>{{ icon('download', 16) }} Export CSV</a>
         <a class="btn btn-primary" id="export-pdf" href="#" download>{{ icon('download', 16) }} Export PDF</a>
     </div>
 </div>
+<div id="mail-panel" aria-live="polite"></div>
 <div class="card">
     <div class="card-head">
         <div><h3 id="title">Students</h3><small id="note">&nbsp;</small></div>
@@ -27,8 +29,8 @@
     </div>
     <div class="table-wrap">
         <table class="table stack">
-            <thead><tr><th>Student</th><th class="num">Midterm %</th><th class="num">Final term %</th><th class="num">Final %</th><th>Grade</th><th>Remark</th></tr></thead>
-            <tbody id="rows"><tr><td colspan="6"><div class="state"><span class="spinner"></span> Loading…</div></td></tr></tbody>
+            <thead><tr><th>Student</th><th>E-mail</th><th class="num">Midterm %</th><th class="num">Final term %</th><th class="num">Final %</th><th>Grade</th><th>Remark</th></tr></thead>
+            <tbody id="rows"><tr><td colspan="7"><div class="state"><span class="spinner"></span> Loading…</div></td></tr></tbody>
         </table>
     </div>
 </div>
@@ -39,6 +41,9 @@
     const { api, esc, num, gradePill, splitName, classPicker } = window.App;
     const $ = (id) => document.getElementById(id);
     let grades = [];
+    let classId = null;
+    let mailOn = false;
+    const panel = (kind, html, actions = "") => { $("mail-panel").innerHTML = html ? `<div class="alert alert-${kind} mail-panel"><span>${html}</span>${actions}</div>` : ""; };
 
     function render() {
         const text = $("search").value.trim().toLowerCase();
@@ -49,15 +54,82 @@
         $("note").textContent = `${shown.length} of ${grades.length} students`;
         $("rows").innerHTML = shown.length ? shown.map((g) => `<tr>
             <td><b>${esc(splitName(g.student_name))}</b><small>${esc(g.student_username)}</small></td>
+            <td data-label="E-mail"><div class="mail-cell">
+                <input class="input input-sm mail-input" type="email" data-id="${g.student_id}" value="${esc(g.student_email || "")}" placeholder="Add e-mail" aria-label="E-mail of ${esc(g.student_name)}">
+                <button class="btn btn-sm mail-one" type="button" data-id="${g.student_id}" title="Send this student their grade" ${mailOn && g.student_email ? "" : "disabled"}>{{ icon('mail', 14) }}<span class="visually-hidden">Send</span></button>
+            </div></td>
             <td class="num" data-label="Midterm %">${num(g.midterm_percentage)}</td>
             <td class="num" data-label="Final term %">${num(g.final_term_percentage)}</td>
             <td class="num strong" data-label="Final %">${num(g.final_percentage)}</td>
             <td data-label="Grade">${gradePill(g.grade, g.remark)}</td>
             <td data-label="Remark"><span class="tag ${g.remark === "Passed" ? "tag-good" : "tag-bad"}">${esc(g.remark)}</span></td></tr>`).join("")
-            : `<tr><td colspan="6"><div class="state">No students match.</div></td></tr>`;
+            : `<tr><td colspan="7"><div class="state">No students match.</div></td></tr>`;
     }
 
-    async function load(classId) {
+    function summary(result) {
+        const parts = [];
+        if (result.sent.length) parts.push(`<b>Sent to ${result.sent.length}</b> student${result.sent.length === 1 ? "" : "s"}.`);
+        if (result.skipped.length) parts.push(`${result.skipped.length} skipped because they have no e-mail yet.`);
+        if (result.failed.length) parts.push(`${result.failed.length} could not be sent: ${esc(result.failed[0].reason)}`);
+        return parts.join(" ");
+    }
+
+    async function send(studentIds) {
+        const body = { class_id: Number(classId) };
+        if (studentIds) body.student_ids = studentIds;
+        panel("info", `<span class="spinner"></span> Sending grade e-mails…`);
+        try {
+            const result = await api("/api/notifications/grades", { method: "POST", body });
+            panel(result.failed.length ? "warn" : "success", summary(result));
+        } catch (error) {
+            panel("error", esc(error.message));
+        }
+    }
+
+    function askSendAll() {
+        const ready = grades.filter((g) => g.student_email).length;
+        if (!ready) {
+            panel("warn", "No student in this class has an e-mail yet. Type it in the E-mail column, or add an <code>email</code> column to your CSV upload.");
+            return;
+        }
+        const missing = grades.length - ready;
+        panel("info", `Send each student their grade by e-mail? <b>${ready}</b> will get one${missing ? `, ${missing} have no e-mail and will be skipped` : ""}.`,
+            `<span class="mail-actions"><button class="btn btn-sm btn-primary" id="confirm-send" type="button">Send now</button>
+            <button class="btn btn-sm" id="cancel-send" type="button">Cancel</button></span>`);
+        $("confirm-send").addEventListener("click", () => send(null));
+        $("cancel-send").addEventListener("click", () => panel());
+    }
+
+    $("rows").addEventListener("change", async (event) => {
+        const input = event.target.closest(".mail-input");
+        if (!input) return;
+        const student = grades.find((g) => String(g.student_id) === input.dataset.id);
+        try {
+            const saved = await api(`/api/users/${input.dataset.id}`, { method: "PUT", body: { email: input.value } });
+            student.student_email = saved.email;
+            input.classList.remove("is-invalid");
+            input.nextElementSibling.disabled = !(mailOn && saved.email);
+            panel("success", saved.email ? `Saved e-mail for ${esc(student.student_name)}.` : `Removed e-mail of ${esc(student.student_name)}.`);
+        } catch (error) {
+            input.classList.add("is-invalid");
+            panel("error", esc(error.message));
+        }
+    });
+    $("rows").addEventListener("click", (event) => {
+        const button = event.target.closest(".mail-one");
+        if (button) send([Number(button.dataset.id)]);
+    });
+    $("email-all").addEventListener("click", askSendAll);
+    api("/api/notifications/status").then((status) => {
+        mailOn = status.configured;
+        $("email-all").disabled = !mailOn;
+        $("email-all").title = mailOn ? `Sent from ${status.sender}` : "Sending e-mail is not set up yet";
+        render();
+    }).catch(() => {});
+
+    async function load(id) {
+        classId = id;
+        panel();
         $("export").href = `/api/reports/${classId}.csv`;
         $("export-pdf").href = `/api/reports/${classId}.pdf`;
         $("title").textContent = $("class-select").selectedOptions[0]?.textContent || "Students";
@@ -66,12 +138,12 @@
                 .sort((a, b) => a.student_name.split(" ").pop().localeCompare(b.student_name.split(" ").pop()));
             render();
         } catch (error) {
-            $("rows").innerHTML = `<tr><td colspan="6"><div class="alert alert-error">${esc(error.message)}</div></td></tr>`;
+            $("rows").innerHTML = `<tr><td colspan="7"><div class="alert alert-error">${esc(error.message)}</div></td></tr>`;
         }
     }
     $("search").addEventListener("input", render);
     $("remark").addEventListener("change", render);
-    classPicker($("class-select"), load).catch((e) => { $("rows").innerHTML = `<tr><td colspan="6"><div class="alert alert-error">${esc(e.message)}</div></td></tr>`; });
+    classPicker($("class-select"), load).catch((e) => { $("rows").innerHTML = `<tr><td colspan="7"><div class="alert alert-error">${esc(e.message)}</div></td></tr>`; });
 })();
 </script>
 {% endblock %}

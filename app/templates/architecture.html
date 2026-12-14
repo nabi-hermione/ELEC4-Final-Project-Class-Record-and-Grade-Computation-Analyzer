@@ -53,10 +53,10 @@
         <div class="box"><strong>computed_grades, pipeline_runs <span class="status live">Live</span></strong><small>Pipeline output and one log row per stage per run</small></div>
         <div class="box"><strong>Sample data <span class="status simulated">Simulated</span></strong><small>Fake students and scores from <code>data/raw/scores.csv</code>, seeded on start</small></div>
     </div></div>
-    <div class="connector">HTTPS POST with a 5 second timeout</div>
+    <div class="connector">HTTPS calls with a timeout (QuickChart 5 s, Brevo 10 s)</div>
     <div class="layer"><h3><span class="n">6</span> External APIs</h3><div class="boxes">
         <div class="box"><strong>QuickChart <span class="status live">Live</span></strong><small>Draws the grade band chart on Statistics. No key needed. If it fails, the page says "Chart unavailable" and still shows the numbers.</small></div>
-        <div class="box"><strong>Grade notice e-mail <span class="status planned">Planned</span></strong><small>Resend or Brevo to e-mail students their grade</small></div>
+        <div class="box"><strong>Brevo e-mail {% if mail_on %}<span class="status live">Live</span>{% else %}<span class="status inactive">Inactive</span>{% endif %}</strong><small>Sends each student a grade notice from the Grades page (<code>services/mailer.py</code>, 10 second timeout). Needs <code>BREVO_API_KEY</code> and <code>MAIL_FROM_EMAIL</code>; without them the button is switched off.</small></div>
     </div></div>
 </section>
 
@@ -126,7 +126,7 @@
 </section>
 
 <section class="card note">
-    <h3 style="margin-bottom:6px">Not built yet</h3>
-    <p>E-mailing grade notices to students (Resend or Brevo) is planned. Everything else on this page is built and live.</p>
+    <h3 style="margin-bottom:6px">Everything here is built</h3>
+    <p>Every part on this page is built. Grade e-mails through Brevo show as Live once the Brevo key and a verified sender are added to the server settings.</p>
 </section>
 {% endblock %}

@@ -50,7 +50,8 @@ class TestWebAuthentication(unittest.TestCase):
         self.assertIn("attachment", response.headers["Content-Disposition"])
         header = response.data.decode().splitlines()[0]
         self.assertEqual(header.split(",")[0], "student_id")
-        self.assertEqual(len(header.split(",")), 10)
+        self.assertEqual(len(header.split(",")), 11)
+        self.assertEqual(header.split(",")[-1], "email")
 
     def test_student_sees_only_their_own_computed_grades(self):
         response = self.sign_in("student", "2022-0001", "demo1234")

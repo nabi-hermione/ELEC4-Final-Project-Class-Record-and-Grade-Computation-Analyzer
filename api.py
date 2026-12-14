@@ -13,6 +13,7 @@ from database import execute, fetch_all, fetch_one
 from pipeline.exceptions import PipelineError
 from pipeline.grades import final_percentage, remark, term_percentage, transmute
 from services.charts import ChartServiceError, generate_grade_distribution_chart
+from services.mailer import MailError, is_configured, is_valid_email, mail_settings, send_grade_notice
 from services.report_pdf import build_grade_report
 
 
@@ -158,7 +159,7 @@ def users():
     if request.method == "GET":
         rows = fetch_all(
             """
-            SELECT id, username, role, full_name, is_active, created_at
+            SELECT id, username, role, full_name, email, is_active, created_at
             FROM users
             ORDER BY id
             """
@@ -202,7 +203,7 @@ def user(user_id):
     if request.method == "GET":
         row = fetch_one(
             """
-            SELECT id, username, role, full_name, is_active, created_at
+            SELECT id, username, role, full_name, email, is_active, created_at
             FROM users WHERE id = ?
             """,
             (user_id,),
@@ -219,8 +220,11 @@ def user(user_id):
     data = _payload()
     if data is None:
         return _error("Request body must be a JSON object.", 400)
-    if not any(field in data for field in ("full_name", "role", "password", "is_active")):
-        return _error("Provide full_name, role, password, or is_active.", 400)
+    if not any(field in data for field in ("full_name", "role", "password", "is_active", "email")):
+        return _error("Provide full_name, role, password, is_active, or email.", 400)
+    email = str(data.get("email") or "").strip() if "email" in data else None
+    if email and not is_valid_email(email):
+        return _error("Enter a valid e-mail address, like juan@example.com.", 400)
     if "role" in data and data["role"] not in ("instructor", "student"):
         return _error("Role must be instructor or student.", 400)
 
@@ -234,7 +238,7 @@ def user(user_id):
     execute(
         """
         UPDATE users
-        SET full_name = ?, role = ?, password_hash = ?, is_active = ?
+        SET full_name = ?, role = ?, password_hash = ?, is_active = ?, email = ?
         WHERE id = ?
         """,
         (
@@ -242,12 +246,13 @@ def user(user_id):
             data.get("role", current["role"]),
             password_hash,
             data.get("is_active", current["is_active"]),
+            current.get("email") if email is None else (email or None),
             user_id,
         ),
     )
     row = fetch_one(
         """
-        SELECT id, username, role, full_name, is_active, created_at
+        SELECT id, username, role, full_name, email, is_active, created_at
         FROM users WHERE id = ?
         """,
         (user_id,),
@@ -541,7 +546,7 @@ def grades():
     rows = fetch_all(
         """
         SELECT g.*, c.code AS class_code, u.username AS student_username,
-               u.full_name AS student_name
+               u.full_name AS student_name, u.email AS student_email
         FROM grades g
         JOIN classes c ON c.id = g.class_id
         JOIN users u ON u.id = g.student_id
@@ -760,7 +765,7 @@ def _import_scores(class_id, csv_path):
     """
     from scripts.seed import SAMPLE_PASSWORD, average_score, sample_students
 
-    created = updated = added = 0
+    created = updated = added = emails = 0
     for record in sample_students(csv_path):
         user = fetch_one("SELECT id, role FROM users WHERE username = ?", (record["student_id"],))
         if user and user["role"] != "student":
@@ -776,6 +781,10 @@ def _import_scores(class_id, csv_path):
                 fetchone=True,
             )
             created += 1
+        email = str(record.get("email") or "").strip()
+        if is_valid_email(email):
+            execute("UPDATE users SET email = ? WHERE id = ?", (email, user["id"]))
+            emails += 1
         scores = (
             average_score(record["mid_quizzes"]), float(record["mid_exam"]),
             float(record["mid_project"]), average_score(record["fin_quizzes"]),
@@ -805,7 +814,8 @@ def _import_scores(class_id, csv_path):
             )
             added += 1
         _recompute_grade(class_id, user["id"])
-    return {"class_id": class_id, "added": added, "updated": updated, "accounts_created": created}
+    return {"class_id": class_id, "added": added, "updated": updated, "accounts_created": created,
+            "emails_saved": emails}
 
 
 @api.route("/reports/<int:class_id>.pdf", methods=["GET"])
@@ -870,3 +880,64 @@ def report(class_id):
         mimetype="text/csv",
         headers={"Content-Disposition": f"attachment; filename=class-{class_id}-report.csv"},
     )
+
+
+@api.route("/notifications/status", methods=["GET"])
+@_role_required("instructor")
+def notification_status():
+    """Whether grade e-mails can be sent (Brevo key and sender are set)."""
+    settings = mail_settings()
+    return jsonify({"configured": is_configured(),
+                    "sender": settings["sender_email"] if is_configured() else None})
+
+
+@api.route("/notifications/grades", methods=["POST"])
+@_role_required("instructor")
+def send_grade_notices():
+    """E-mail each student of a class their computed grade through Brevo.
+
+    Body: {"class_id": 1} for the whole class, or add "student_ids": [5, 9]
+    for only some students. Students with no e-mail are skipped, not failed.
+    """
+    data = _payload()
+    if data is None:
+        return _error("Request body must be a JSON object.", 400)
+    class_id = data.get("class_id")
+    class_info = fetch_one("SELECT id, code, name FROM classes WHERE id = ?", (class_id,)) \
+        if isinstance(class_id, int) else None
+    if not class_info:
+        return _error("Class not found.", 404)
+    if not is_configured():
+        return _error("Sending e-mail is not set up yet. Add the Brevo key and sender in the server settings.", 503)
+    only = data.get("student_ids")
+    if only is not None and not (isinstance(only, list) and all(isinstance(i, int) for i in only)):
+        return _error("student_ids must be a list of numbers.", 400)
+
+    rows = fetch_all(
+        """
+        SELECT g.*, u.id AS user_id, u.full_name, u.email
+        FROM grades g JOIN users u ON u.id = g.student_id
+        WHERE g.class_id = ?
+        ORDER BY u.full_name
+        """,
+        (class_id,),
+    )
+    if only is not None:
+        rows = [row for row in rows if row["user_id"] in only]
+    if not rows:
+        return _error("No computed grades to send for this selection.", 404)
+
+    site_url = request.url_root.rstrip("/")
+    sent, skipped, failed = [], [], []
+    for row in rows:
+        who = {"student_id": row["user_id"], "name": row["full_name"]}
+        if not is_valid_email(row["email"]):
+            skipped.append({**who, "reason": "No e-mail address"})
+            continue
+        try:
+            send_grade_notice(row["email"], row["full_name"], class_info, row, site_url)
+            sent.append({**who, "email": row["email"]})
+        except MailError as error:
+            failed.append({**who, "email": row["email"], "reason": str(error)})
+    status = 502 if failed and not sent else 200
+    return jsonify({"class_id": class_id, "sent": sent, "skipped": skipped, "failed": failed}), status

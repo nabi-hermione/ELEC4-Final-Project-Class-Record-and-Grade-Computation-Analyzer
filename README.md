@@ -145,6 +145,8 @@ student session. Mutating API requests require the `X-CSRF-Token` header.
 | GET | `/api/grades/my` | List the signed-in student's grades | None | Student |
 | GET | `/api/statistics/<class_id>` | Class statistics | None | Instructor |
 | GET | `/api/reports/<class_id>.csv` | Download a CSV report | None | Instructor |
+| GET | `/api/notifications/status` | Whether grade e-mails can be sent | None | Instructor |
+| POST | `/api/notifications/grades` | E-mail students their grade through Brevo | `class_id`, optional `student_ids` | Instructor |
 
 ## 9. Frontend Pages
 
@@ -196,6 +198,7 @@ The system follows a **layered architecture** that separates the user interface,
 | HTML and CSS | Frontend structure and styling | In Progress |
 | JavaScript | Frontend interactions | In Progress |
 | QuickChart | Grade distribution visualization | Planned |
+| Brevo | Grade notice e-mails to students | Built (needs API key) |
 
 ---
 
@@ -214,6 +217,40 @@ These visualizations are intended to help instructors understand and evaluate th
 ### Implementation Status
 
 > **Note:** QuickChart integration is currently planned. The dashboard and statistics templates contain placeholders while the required grade data and API integration are being prepared.
+
+### Grade e-mails (Brevo)
+
+On the **Grades** page the instructor types each student's e-mail (or adds an `email`
+column to the CSV upload), then clicks **Email grades**. Every student with an e-mail gets
+a grade notice in the app's colours; students with no e-mail are skipped. The small mail
+button on a row sends to that student only. The code is in `services/mailer.py` and calls
+Brevo's transactional e-mail API (`POST https://api.brevo.com/v3/smtp/email`) with a
+10 second timeout. Tests in `tests/test_mail.py` replace the HTTP call, so they never send mail.
+
+Setup:
+
+1. Make a free account at brevo.com.
+2. **Senders, domains & IPs** -> **Senders** -> add and verify the e-mail you will send from.
+3. **SMTP & API** -> **API keys** -> generate a key.
+4. Locally: put `BREVO_API_KEY`, `MAIL_FROM_EMAIL` (the verified sender) and `MAIL_FROM_NAME`
+   in your `.env` file (see below). On Render: add the same names in the web service's **Environment** tab.
+
+Without the key and sender, the **Email grades** button is switched off and the
+Architecture page shows Brevo as Inactive.
+
+### Settings file (.env)
+
+The app reads a `.env` file in the project folder when it starts (`python-dotenv`, loaded in `database.py`).
+Values already set in the environment, such as Render's, are not replaced. `.env` is in `.gitignore`.
+
+```bat
+copy .env.example .env
+notepad .env
+python app.py
+```
+
+Keep `SESSION_COOKIE_SECURE=false` and `DATABASE_URL` blank in your local `.env`; Render uses `true`
+and its own database URL.
 
 ## 12. Database setup and sample data
 
@@ -271,6 +308,7 @@ The Render web service uses:
 - Start command: `gunicorn app:app`
 - Environment variable: `DATABASE_URL` from the Render PostgreSQL database
 - Environment variables: `SECRET_KEY`, `SESSION_COOKIE_SECURE=true`
+- For grade e-mails: `BREVO_API_KEY`, `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME`
 
 The app creates its schema and seed records at startup. Render PostgreSQL is
 persistent, so the database does not disappear when the web service restarts.

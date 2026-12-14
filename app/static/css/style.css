@@ -93,7 +93,7 @@ code { font-size: .88em; background: var(--card-2); border: 1px solid var(--line
 .skip-link:focus { left: 8px; }
 
 /* ---------- app shell: sidebar + main ---------- */
-.app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+.app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
 .sidebar { background: var(--side); border-right: 1px solid var(--line); padding: 22px 16px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
 .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; }
 .brand b { display: block; font-size: .98rem; }
@@ -294,7 +294,7 @@ pre.code { background: var(--card-2); border: 1px solid var(--line); border-radi
     .grid-3 { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 860px) {
-    .app { grid-template-columns: 1fr; }
+    .app { grid-template-columns: minmax(0, 1fr); }
     .sidebar { position: fixed; inset: 0 auto 0 0; width: 270px; z-index: 20; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 40px rgb(0 0 0 / .2); }
     .sidebar.open { transform: none; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: var(--side); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
@@ -316,6 +316,7 @@ pre.code { background: var(--card-2); border: 1px solid var(--line); border-radi
     .bars { gap: 5px; }
     .bar .label { font-size: .64rem; }
     /* tables become stacked cards on phones */
+    .table.stack, .table.stack tbody { display: block; width: 100%; }
     .table.stack thead { display: none; }
     .table.stack tr { display: block; border-bottom: 1px solid var(--line); padding: 8px 0; }
     .table.stack td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 4px 2px; text-align: right; }
@@ -344,3 +345,12 @@ a.tag { text-decoration: none; }
 .colguide td { vertical-align: top; font-size: .88rem; }
 .colguide td:first-child { white-space: nowrap; }
 .colguide td:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mail-cell { display: flex; gap: 6px; align-items: center; }
+.table .mail-input { width: 220px; text-align: left; }
+.input.is-invalid { border-color: var(--bad); }
+.mail-panel { margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.mail-actions { display: inline-flex; gap: 8px; margin-left: auto; }
+@media (max-width: 720px) { .table.stack td::before { white-space: nowrap; } .table .mail-cell { flex: 1; min-width: 0; justify-content: flex-end; } .table .mail-input { width: auto; flex: 1; min-width: 0; } }
+/* long class names in a select must not push the page wider than a phone */
+select.input, .toolbar .input { max-width: 100%; text-overflow: ellipsis; }
+.page-head > *, .toolbar { min-width: 0; max-width: 100%; }
