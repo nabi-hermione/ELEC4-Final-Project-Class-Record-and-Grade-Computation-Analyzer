@@ -19,6 +19,29 @@
 <div id="mail-panel" aria-live="polite"></div>
 <div class="card">
     <div class="card-head">
+        <div>
+            <h3>Registered students</h3>
+            <small>Students who selected a section</small>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table class="table stack">
+            <thead><tr><th>Student</th><th>Section</th></tr></thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td><b>{{ student.full_name }}</b><small>{{ student.student_id }}</small></td>
+                    <td data-label="Section">{{ student.section or "No section" }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="2"><div class="state">No registered students yet.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card">
+    <div class="card-head">
         <div><h3 id="title">Students</h3><small id="note">&nbsp;</small></div>
         <div class="toolbar">
             <label class="visually-hidden" for="search">Search</label>

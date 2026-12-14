@@ -95,17 +95,29 @@ def average_score(values):
     return float(values)
 
 
-def _insert_user(username, role, full_name):
+def _insert_user(username, role, full_name, section=None):
     existing = fetch_one("SELECT id FROM users WHERE username = ?", (username,))
     if existing:
+        if section:
+            execute(
+                "UPDATE users SET section = ? WHERE id = ?",
+                (section, existing["id"]),
+            )
         return existing["id"]
     row = execute(
         """
-        INSERT INTO users (username, password_hash, role, full_name)
-        VALUES (?, ?, ?, ?)
+        INSERT INTO users
+            (username, password_hash, role, full_name, section)
+        VALUES (?, ?, ?, ?, ?)
         RETURNING id
         """,
-        (username, generate_password_hash(SAMPLE_PASSWORD), role, full_name),
+        (
+            username,
+            generate_password_hash(SAMPLE_PASSWORD),
+            role,
+            full_name,
+            section,
+        ),
         fetchone=True,
     )
     return row["id"]
@@ -206,8 +218,10 @@ def seed_database(reset=False):
     students = sample_students()
     for record in students:
         full_name = f"{record['first_name']} {record['last_name']}"
-        student_id = _insert_user(record["student_id"], "student", full_name)
         section = record["section"][-2:]  # "BSCPE-4A" -> "4A"
+        student_id = _insert_user(
+            record["student_id"], "student", full_name, record["section"]
+        )
         class_id = class_ids.get(f"CPE412-{section}", class_ids["CPE412-4A"])
         _insert_score_and_grade(class_id, student_id, record, criteria)
 

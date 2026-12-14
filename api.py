@@ -159,7 +159,8 @@ def users():
     if request.method == "GET":
         rows = fetch_all(
             """
-            SELECT id, username, role, full_name, email, is_active, created_at
+            SELECT id, username, role, full_name, section, email,
+                   is_active, created_at
             FROM users
             ORDER BY id
             """
@@ -178,15 +179,18 @@ def users():
     try:
         row = execute(
             """
-            INSERT INTO users (username, password_hash, role, full_name)
-            VALUES (?, ?, ?, ?)
-            RETURNING id, username, role, full_name, is_active, created_at
+            INSERT INTO users
+                (username, password_hash, role, full_name, section)
+            VALUES (?, ?, ?, ?, ?)
+            RETURNING id, username, role, full_name, section,
+                      is_active, created_at
             """,
             (
                 data["username"].strip(),
                 generate_password_hash(data["password"]),
                 data["role"],
                 data["full_name"].strip(),
+                (data.get("section") or "").strip() or None,
             ),
             fetchone=True,
         )
@@ -203,7 +207,8 @@ def user(user_id):
     if request.method == "GET":
         row = fetch_one(
             """
-            SELECT id, username, role, full_name, email, is_active, created_at
+            SELECT id, username, role, full_name, section, email,
+                   is_active, created_at
             FROM users WHERE id = ?
             """,
             (user_id,),
@@ -220,8 +225,16 @@ def user(user_id):
     data = _payload()
     if data is None:
         return _error("Request body must be a JSON object.", 400)
-    if not any(field in data for field in ("full_name", "role", "password", "is_active", "email")):
-        return _error("Provide full_name, role, password, is_active, or email.", 400)
+    if not any(
+        field in data
+        for field in (
+            "full_name", "role", "password", "section", "is_active", "email"
+        )
+    ):
+        return _error(
+            "Provide full_name, role, password, section, is_active, or email.",
+            400,
+        )
     email = str(data.get("email") or "").strip() if "email" in data else None
     if email and not is_valid_email(email):
         return _error("Enter a valid e-mail address, like juan@example.com.", 400)
@@ -234,17 +247,22 @@ def user(user_id):
     password_hash = current["password_hash"]
     if data.get("password"):
         password_hash = generate_password_hash(data["password"])
+    section = data.get("section", current["section"])
+    if section is not None:
+        section = section.strip() or None
 
     execute(
         """
         UPDATE users
-        SET full_name = ?, role = ?, password_hash = ?, is_active = ?, email = ?
+        SET full_name = ?, role = ?, password_hash = ?, section = ?,
+            is_active = ?, email = ?
         WHERE id = ?
         """,
         (
             data.get("full_name", current["full_name"]).strip(),
             data.get("role", current["role"]),
             password_hash,
+            section,
             data.get("is_active", current["is_active"]),
             current.get("email") if email is None else (email or None),
             user_id,
@@ -252,7 +270,8 @@ def user(user_id):
     )
     row = fetch_one(
         """
-        SELECT id, username, role, full_name, email, is_active, created_at
+        SELECT id, username, role, full_name, section, email,
+               is_active, created_at
         FROM users WHERE id = ?
         """,
         (user_id,),

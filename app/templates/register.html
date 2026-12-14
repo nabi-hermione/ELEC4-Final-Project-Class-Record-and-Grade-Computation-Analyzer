@@ -38,11 +38,35 @@
             </fieldset>
             <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" class="input" required autocomplete="name"></div>
             <div class="field"><label for="username">Student ID or username</label><input id="username" name="username" class="input" required autocomplete="username"></div>
+            <div class="field" id="sectionField">
+                <label for="section">Your section</label>
+                <select id="section" name="section" class="input" required>
+                    <option value="">Select your section</option>
+                    {% for section in sections %}
+                    <option value="{{ section.code }}">{{ section.code }}</option>
+                    {% endfor %}
+                </select>
+            </div>
             <div class="field"><label for="password">Password</label><input id="password" name="password" class="input" type="password" minlength="8" required autocomplete="new-password"><span class="hint">At least 8 characters.</span></div>
             <button type="submit" class="btn btn-primary btn-block">Create account</button>
             <p class="alt">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
         </form>
     </main>
 </div>
+<script>
+    const roleInputs = document.querySelectorAll('input[name="role"]');
+    const sectionField = document.getElementById("sectionField");
+    const sectionSelect = document.getElementById("section");
+
+    function updateSectionField() {
+        const isStudent = document.querySelector('input[name="role"]:checked').value === "student";
+        sectionField.hidden = !isStudent;
+        sectionSelect.required = isStudent;
+        if (!isStudent) sectionSelect.value = "";
+    }
+
+    roleInputs.forEach((input) => input.addEventListener("change", updateSectionField));
+    updateSectionField();
+</script>
 </body>
 </html>

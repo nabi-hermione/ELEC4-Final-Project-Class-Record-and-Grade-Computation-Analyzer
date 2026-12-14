@@ -86,6 +86,7 @@ def init_database():
         if statement:
             execute(statement)
     _add_column_if_missing("users", "email", "TEXT")
+    _add_column_if_missing("users", "section", "TEXT")
 
 
 def _add_column_if_missing(table, column, column_type):
@@ -117,6 +118,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('instructor', 'student')),
     full_name TEXT NOT NULL,
+    section TEXT,
     email TEXT,
     is_active {BOOL_TYPE} NOT NULL DEFAULT {BOOL_DEFAULT},
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
