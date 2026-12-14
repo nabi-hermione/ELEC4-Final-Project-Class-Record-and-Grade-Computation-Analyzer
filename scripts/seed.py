@@ -96,6 +96,14 @@ def seed_database():
             )
 
     main_class_id = class_ids[0]
+    execute(
+        """
+        UPDATE users
+        SET section = ?
+        WHERE role = 'student' AND (section IS NULL OR section = '')
+        """,
+        (f"CS-01-{1:02d}",),
+    )
     for number, student_id in enumerate(student_ids, 1):
         mid_quizzes = 65 + (number * 3) % 35
         mid_exam = 68 + (number * 5) % 32

@@ -81,6 +81,13 @@ def init_database():
         if statement:
             execute(statement)
 
+    if is_postgres():
+        execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS section TEXT")
+    else:
+        columns = fetch_all("PRAGMA table_info(users)")
+        if not any(column["name"] == "section" for column in columns):
+            execute("ALTER TABLE users ADD COLUMN section TEXT")
+
 
 if is_postgres():
     ID_TYPE = "SERIAL PRIMARY KEY"
@@ -101,6 +108,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('instructor', 'student')),
     full_name TEXT NOT NULL,
+    section TEXT,
     is_active {BOOL_TYPE} NOT NULL DEFAULT {BOOL_DEFAULT},
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

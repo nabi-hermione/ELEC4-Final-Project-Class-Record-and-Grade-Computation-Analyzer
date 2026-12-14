@@ -127,6 +127,22 @@ def load_student_grades():
     return result
 
 
+def load_registered_students():
+    return fetch_all(
+        """
+        SELECT username AS student_id, full_name, section
+        FROM users
+        WHERE role = 'student' AND is_active = ?
+        ORDER BY section, username
+        """,
+        (True,),
+    )
+
+
+def load_sections():
+    return fetch_all("SELECT code FROM classes ORDER BY code")
+
+
 def page(endpoint, template, role="instructor"):
     def view():
         return render_template(template)
@@ -222,33 +238,47 @@ def login():
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    sections = load_sections()
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
         full_name = request.form.get("full_name", "").strip()
         role = request.form.get("role", "")
+        section = request.form.get("section", "").strip()
         if not username or not password or not full_name or role not in (
             "instructor",
             "student",
         ):
             flash("Complete all fields and choose a valid role.", "danger")
-            return render_template("register.html"), 400
+            return render_template("register.html", sections=sections), 400
+        if role == "student" and section not in {
+            row["code"] for row in sections
+        }:
+            flash("Choose a valid section.", "danger")
+            return render_template("register.html", sections=sections), 400
         try:
             execute(
                 """
-                INSERT INTO users (username, password_hash, role, full_name)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO users
+                    (username, password_hash, role, full_name, section)
+                VALUES (?, ?, ?, ?, ?)
                 """,
-                (username, generate_password_hash(password), role, full_name),
+                (
+                    username,
+                    generate_password_hash(password),
+                    role,
+                    full_name,
+                    section if role == "student" else None,
+                ),
             )
         except Exception as error:
             if isinstance(error, (sqlite3.IntegrityError, psycopg2.errors.UniqueViolation)):
                 flash("That username already exists.", "danger")
-                return render_template("register.html"), 409
+                return render_template("register.html", sections=sections), 409
             raise
         flash("Account created. You can now sign in.", "success")
         return redirect(url_for("login"))
-    return render_template("register.html")
+    return render_template("register.html", sections=sections)
 
 
 @app.route("/logout", methods=["POST"])
@@ -278,7 +308,14 @@ def my_grades():
 
 
 page("dashboard", "dashboard.html")
-page("grades", "grades.html")
+
+
+@app.route("/grades")
+@login_required("instructor")
+def grades():
+    return render_template("grades.html", students=load_registered_students())
+
+
 page("class_record", "class_record.html")
 page("upload", "upload.html")
 page("criteria", "criteria.html")

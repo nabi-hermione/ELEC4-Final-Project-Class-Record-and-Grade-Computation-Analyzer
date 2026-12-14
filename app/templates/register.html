@@ -37,6 +37,15 @@
                     <option value="instructor">Instructor</option>
                 </select>
             </div>
+            <div class="mb-3" id="sectionField">
+                <label for="section" class="form-label fw-semibold">Your section</label>
+                <select id="section" name="section" class="form-select" required>
+                    <option value="">Select your section</option>
+                    {% for section in sections %}
+                    <option value="{{ section.code }}">{{ section.code }}</option>
+                    {% endfor %}
+                </select>
+            </div>
             <div class="mb-4">
                 <label for="password" class="form-label fw-semibold">Password</label>
                 <input id="password" name="password" type="password" class="form-control" required>
@@ -47,5 +56,22 @@
             <a href="{{ url_for('login') }}">Back to sign in</a>
         </p>
     </main>
+    <script>
+        const roleSelect = document.getElementById("role");
+        const sectionField = document.getElementById("sectionField");
+        const sectionSelect = document.getElementById("section");
+
+        function updateSectionField() {
+            const isStudent = roleSelect.value === "student";
+            sectionField.classList.toggle("d-none", !isStudent);
+            sectionSelect.required = isStudent;
+            if (!isStudent) {
+                sectionSelect.value = "";
+            }
+        }
+
+        roleSelect.addEventListener("change", updateSectionField);
+        updateSectionField();
+    </script>
 </body>
 </html>

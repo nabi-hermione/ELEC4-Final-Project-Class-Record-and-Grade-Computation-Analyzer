@@ -104,12 +104,18 @@ class TestDatabaseApi(unittest.TestCase):
                 "password": "demo1234",
                 "role": "student",
                 "full_name": "Panel Registered Student",
+                "section": "CS-01-01",
             },
         )
         self.assertEqual(response.status_code, 302)
-        self.assertIsNotNone(
-            fetch_one("SELECT id FROM users WHERE username = ?", (username,))
+        registered = fetch_one(
+            "SELECT id, section FROM users WHERE username = ?", (username,)
         )
+        self.assertIsNotNone(registered)
+        self.assertEqual(registered["section"], "CS-01-01")
+        grades_page = self.client.get("/grades")
+        self.assertIn(b"Panel Registered Student", grades_page.data)
+        self.assertIn(b"CS-01-01", grades_page.data)
 
         self.client.post("/logout", data={"csrf_token": self.csrf})
         with self.client.session_transaction() as browser_session:
