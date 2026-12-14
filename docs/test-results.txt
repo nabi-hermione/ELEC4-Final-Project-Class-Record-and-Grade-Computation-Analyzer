@@ -79,11 +79,11 @@ test_instructor_menu_has_no_project_pages_or_demo_notice (test_web_auth.TestWebA
 test_instructor_sign_in_redirects_to_existing_dashboard (test_web_auth.TestWebAuthentication.test_instructor_sign_in_redirects_to_existing_dashboard) ... ok
 test_invalid_student_credentials_are_rejected (test_web_auth.TestWebAuthentication.test_invalid_student_credentials_are_rejected) ... ok
 test_non_ascii_csrf_input_is_rejected (test_web_auth.TestWebAuthentication.test_non_ascii_csrf_input_is_rejected) ... ok
-test_old_shared_password_fallback_is_gone (test_web_auth.TestWebAuthentication.test_old_shared_password_fallback_is_gone) ... <frozen _collections_abc>:866: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f501af0a6b0>
+test_old_shared_password_fallback_is_gone (test_web_auth.TestWebAuthentication.test_old_shared_password_fallback_is_gone) ... <frozen _collections_abc>:866: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f34d1ff66b0>
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-<frozen _collections_abc>:866: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f501ea3f970>
+<frozen _collections_abc>:866: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f34d54af970>
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-<frozen _collections_abc>:866: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f501af8f880>
+<frozen _collections_abc>:866: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f34d197b880>
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
 test_post_requires_csrf_token (test_web_auth.TestWebAuthentication.test_post_requires_csrf_token) ... ok
@@ -94,6 +94,6 @@ test_unauthenticated_access_redirects_to_login (test_web_auth.TestWebAuthenticat
 test_upload_template_downloads_with_the_required_columns (test_web_auth.TestWebAuthentication.test_upload_template_downloads_with_the_required_columns) ... ok
 
 ----------------------------------------------------------------------
-Ran 88 tests in 2.885s
+Ran 88 tests in 3.115s
 
 OK

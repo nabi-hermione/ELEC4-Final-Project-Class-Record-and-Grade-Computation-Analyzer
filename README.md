@@ -1,392 +1,406 @@
 # Class Record and Grade Computation Analyzer
 
-A web system that imports class scores, computes weighted and transmuted grades automatically, and shows class statistics and grade reports.
+A web system where instructors upload class scores, the system computes weighted and transmuted grades through a processing pipeline, and students sign in to see their own grade and how it was computed.
 
-**Live URL:** (ilagay dito ang Render link kapag na-deploy na)
+- **Live URL:** https://elec4-classrecordandgradecomputer.onrender.com
+- **Architecture page:** `/architecture` on the live site, or open [docs/architecture.html](docs/architecture.html)
+- **AI slop comparison page:** `/compare` on the live site
+
+Instructors import a scores CSV, set the grading criteria, and get each student's midterm, final term and final grade with the Passed/Failed remark, class statistics, a grade distribution chart, CSV and PDF grade reports, and grade notices by e-mail. The project is built with **Python and Flask**, stores records in **PostgreSQL** (SQLite when run locally), and is deployed on **Render**.
+
+---
+### Problem Statement
+
+**Instructors** usually keep class records in spreadsheets. Formulas break when rows, columns or weights change, transmutation is done by hand, and mistakes are hard to spot.
+
+**Students** often get only a final number and cannot see how their grade was computed.
+
+This project gives instructors one place to import scores, compute grades with fixed rules and share the results, and gives each student a page that shows their own grade and the steps behind it.
+
+### Objectives
+
+- Import scores from a CSV file and reject bad rows with a clear reason (missing fields, scores outside 0 to 100, duplicate student IDs).
+- Let the instructor set the component weights (class standing, exam, project) and the term weights (midterm, final term) for each class.
+- Compute each term grade, the final percentage, the transmuted grade (1.00 to 5.00) and the remark automatically.
+- Show class statistics: average, highest, lowest, standard deviation, pass rate and grade distribution.
+- Export the class grade report to CSV and to a PDF in the same look as the pages.
+- Send each student their grade by e-mail.
+
+### Intended Users
+
+| User | What they do |
+|---|---|
+| **Instructor** | Uploads scores, edits the class record, sets the grading criteria, views grades and statistics, exports CSV and PDF reports, e-mails grades, runs the pipeline |
+| **Student** | Signs in with their student ID and sees only their own grades, with a step-by-step breakdown of how each grade was computed |
 
 ---
 
-## 1. Project Overview
+## Features
 
-The **Class Record and Grade Computation Analyzer** aims to simplify the management of student academic records. It processes student scores, calculates weighted and transmuted grades, determines passing remarks, and generates grade reports.
+| # | Feature | Where |
+|---|---|---|
+| 1 | **CSV upload** that runs the full pipeline on the server, saves the scores to a chosen class, lists skipped rows with the reason, and offers a ready-to-fill template | CSV Upload page |
+| 2 | **Class record** with inline score editing; the grade is recomputed when a score changes | Class Record page |
+| 3 | **Grading criteria** per class (weights must add up to 100) and the transmutation table; changing the weights recomputes every grade in the class | Grading Criteria page |
+| 4 | **Grade computation**: term grades, final percentage, transmuted grade and Passed/Failed | Grades page, Dashboard |
+| 5 | **Class statistics** and a **grade distribution chart** (QuickChart), with a "Chart unavailable" message when the API is down | Statistics page, Dashboard |
+| 6 | **Grade report** download as CSV and as a PDF in the same theme | Dashboard, Grades page |
+| 7 | **Grade notice e-mail** to students (Brevo), for one student or the whole class; students without an e-mail are skipped | Grades page, student's inbox |
+| 8 | **Pipeline page** with the last run: each stage, records in and out, run time, rejected rows, and a Run button | Pipeline page (from the Dashboard) |
+| 9 | **My grades** for students: their own grades only, with "How your grade was computed" | Student page |
+| 10 | **Login and register** with clear error messages; each role only sees its own pages | All pages |
 
-The project combines **Python programming concepts** with a planned web-based interface to make grade information easier to manage and understand.
+Every page shows a loading message, an error message and an empty message ("No students match."). Pages work on a phone, in light and dark mode, and with the keyboard.
 
----
+### Grading Rules (default values)
 
-## 2. Problem Statement
+| Part | Weight |
+|---|---|
+| Class standing (quizzes, averaged) | 30% |
+| Exam | 40% |
+| Project | 30% |
+| Midterm / Final term | 50% / 50% |
 
-**Instructors** commonly manage class records using spreadsheets. However, spreadsheet formulas may become inaccurate when rows, columns, or grading criteria are changed. Manual computations can also take time and may result in errors.
+| Final percentage | Grade |
+|---|---|
+| 97 to 100 | 1.00 |
+| 94 to 96 | 1.25 |
+| 91 to 93 | 1.50 |
+| 88 to 90 | 1.75 |
+| 85 to 87 | 2.00 |
+| 82 to 84 | 2.25 |
+| 79 to 81 | 2.50 |
+| 76 to 78 | 2.75 |
+| 75 | 3.00 (passing) |
+| below 75 | 5.00 (failed) |
 
-**Students** may also have difficulty understanding how their final grades are calculated.
+> **Note:** The weights are sample values. Each instructor sets their own on the Grading Criteria page; the final percentage is rounded half up before it is transmuted.
 
-This project addresses these concerns by providing an organized process for validating scores, computing grades, and presenting academic results.
+### Screenshots
 
----
+| Dashboard (desktop) | Dashboard (phone) |
+|---|---|
+| ![Dashboard on desktop](docs/screenshots/dashboard-desktop.png) | ![Dashboard on a phone](docs/screenshots/dashboard-phone.png) |
 
-## 3. Project Objectives
+| CSV upload with skipped rows | Grades with the e-mail column |
+|---|---|
+| ![CSV upload page after an upload](docs/screenshots/upload-desktop.png) | ![Grades page](docs/screenshots/grades-desktop.png) |
 
-The project aims to:
-
-- Import student scores from CSV files and validate the submitted records.
-- Apply configurable grading criteria and component weights.
-- Calculate weighted and transmuted grades using the prescribed grading scale.
-- Automatically determine whether students passed or failed.
-- Present class statistics such as average, highest grade, lowest grade, and passing rate.
-- Generate grade reports for reviewing student performance.
-
----
-
-## 4. Intended Users
-
-### Instructors
-
-- Manage student grade records.
-- Provide student score data.
-- Review computed grades and class statistics.
-- Access generated grade reports.
-
-### Students
-
-- Review their academic performance.
-- Understand how their grades are computed.
-- Check their individual grade records when the student-facing features become available.
-
----
-
-## 5. Scope and Features
-
-The project focuses on processing student scores and presenting the resulting academic information.
-
-### Main Features
-
-- **CSV Score Processing** – Reads student scores from CSV files.
-- **Data Validation** – Checks required fields and score values.
-- **Grade Computation** – Calculates weighted and transmuted grades.
-- **Class Statistics** – Provides a summary of class performance.
-- **Grade Records** – Presents student grade information.
-- **Processing Pipeline** – Organizes the stages involved in processing student records.
-- **System Architecture** – Documents how the frontend, application, processing, and data layers are intended to work together.
-
-> **Note:** Some web application integrations and visualizations are still under development.
+| Class record | Student's grade page |
+|---|---|
+| ![Class record page](docs/screenshots/class-record-desktop.png) | ![Student grade page](docs/screenshots/my-grades-desktop.png) |
 
 ---
 
-## 6. Processing pipeline
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Python 3.11+ (tested on 3.13) | Language and runtime |
+| Flask 3.1 | Web server, pages and REST API |
+| PostgreSQL (Render) · SQLite (local) | Database; `DATABASE_URL` picks PostgreSQL, otherwise `data/class_record.db` |
+| HTML, CSS, JavaScript (no framework) | Jinja templates in `app/templates/`, one CSS and one JS file in `app/static/` |
+| psycopg2-binary | PostgreSQL driver |
+| requests | Calls to QuickChart and Brevo |
+| reportlab, pillow | Makes the grade report PDF (`services/report_pdf.py`) |
+| python-dotenv | Reads `.env` for local runs |
+| Werkzeug | Password hashing |
+| gunicorn | Production server on Render |
+| unittest, unittest.mock | Built-in test tools |
+| QuickChart, Brevo | External APIs (grade chart, grade notice e-mails) |
+| Render (free tier) | Hosting |
+
+Installed modules (`pip freeze`, same as `requirements.txt`): blinker 1.9.0, certifi 2026.11.20, charset-normalizer 3.5.3, click 8.5.1, Flask 3.1.2, gunicorn 23.0.0, idna 3.22, itsdangerous 2.2.0, Jinja2 3.1.6, MarkupSafe 3.0.4, packaging 26.4, pillow 13.0.0, psycopg2-binary 2.9.11, python-dotenv 1.2.4, reportlab 5.1.3, requests 2.34.2, urllib3 2.8.0, Werkzeug 3.1.9.
+
+---
+
+## Architecture
+
+The full Architecture page, with a status legend (Live, Inactive, Simulated, Planned), every layer, the processing pipeline, two numbered flows and the deploy steps, is at **`/architecture`** and saved as [docs/architecture.html](docs/architecture.html).
+
+```mermaid
+flowchart TB
+  U["Users<br/>Instructor · Student"] -->|"HTTPS · HTML, CSS, JS"| H["Hosting<br/>Render (live) · 127.0.0.1:8080"]
+  H --> F["Frontend (app/templates, app/static)<br/>dashboard, grades, class record, upload, criteria,<br/>statistics, pipeline, my grades, login, register,<br/>architecture, compare"]
+  F -->|"fetch · JSON · session cookie · CSRF token"| B["Backend<br/>server.py (pages, sign-in) → api.py (REST API) → pipeline/ · services/"]
+  B -->|"SQL queries (database.py)"| D[("PostgreSQL / SQLite<br/>users · classes · grading_criteria · scores<br/>grades · computed_grades · pipeline_runs")]
+  B -->|"HTTPS · JSON → PNG"| X["QuickChart<br/>grade distribution chart"]
+  B -->|"HTTPS · JSON"| M["Brevo<br/>grade notice e-mails"]
+```
+
+| Layer | What is in it |
+|---|---|
+| Presentation | Jinja templates in `app/templates/` (shared `base.html` and `public_base.html`), `app/static/css/style.css`, `app/static/js/main.js` |
+| Pages and sign-in | `server.py`: page routes, sessions, role checks, CSRF check, the student page, the CSV template download |
+| API | `api.py`: Flask Blueprint under `/api` that returns JSON |
+| Pipeline | `pipeline/`: Acquire, Validate, Clean, Process and Store stage classes, run in order by `pipeline/run.py` |
+| Services | `services/charts.py` (QuickChart), `services/mailer.py` (Brevo), `services/report_pdf.py` (PDF report) |
+| Data | Tables in `database.py`, sample data from `scripts/seed.py`, the scores CSV in `data/raw/`, reports and logs in `data/processed/` |
+
+### Processing Pipeline
 
 ```mermaid
 flowchart LR
-  A["Acquire: read scores CSV<br/>data/raw/scores.csv"] --> B["Validate: required fields,<br/>scores 0 to 100"]
+  A["Acquire: read scores CSV<br/>(upload or data/raw/scores.csv)"] --> B["Validate: required fields,<br/>scores 0 to 100"]
   B -->|valid rows| C["Clean: trim names,<br/>remove duplicate IDs"]
   B -->|invalid rows| X["Error log<br/>rejected_rows.csv"]
   C --> D["Process: weighted grade,<br/>transmutation, Passed/Failed,<br/>class statistics"]
-  D --> E[("Store: SQLite<br/>computed_grades + pipeline_runs")]
+  D --> E[("Store: database<br/>computed_grades + pipeline_runs")]
   D --> R["Grade report<br/>grade_report.csv"]
   E --> F["REST API /api"]
-  F --> G["Pages: grades, statistics,<br/>Pipeline page, QuickChart chart"]
+  F --> G["Pages: grades, statistics, Pipeline page,<br/>QuickChart chart, CSV/PDF reports, e-mail"]
 ```
 
-| # | Stage | File | Input | Output | Errors it catches |
-|---|-------|------|-------|--------|-------------------|
-| 1 | Acquire | `pipeline/acquire.py` | `data/raw/scores.csv` | list of row dictionaries (text) | `DataSourceError` if the file is missing or empty |
-| 2 | Validate | `pipeline/validate.py` | rows from Acquire | rows with scores turned into numbers | `MissingFieldError`, `InvalidScoreError`; bad rows go to `rejected_rows.csv` |
-| 3 | Clean | `pipeline/clean.py` | valid rows | trimmed names, uppercase IDs, no duplicate IDs (uses a set) | duplicate IDs are logged and dropped |
-| 4 | Process | `pipeline/process.py`, `pipeline/grades.py` | clean rows | one result per student: midterm %, final term %, final %, grade, remark; plus class statistics | `InvalidWeightError` if weights do not total 100 |
-| 6 | Store | `pipeline/store.py` | results | rows in `computed_grades`, one log row per stage in `pipeline_runs`, `data/processed/grade_report.csv`, `data/processed/last_run.json` | |
-
-Run it: `python -m pipeline.run`
-
-## 7. Course topics used in the code
-
-| Topic | File | Function or class |
-|-------|------|-------------------|
-| Variables, data types, comments | `pipeline/grades.py` | `term_percentage`, `class_statistics` |
-| input() | `pipeline/run.py` | `main` (`--interactive`) |
-| Arithmetic operators + - * / | `pipeline/grades.py` | `term_percentage`, `final_percentage` |
-| Floor division // and modulo % | `pipeline/grades.py`, `pipeline/run.py` | `round_half_up`, `format_run_time` |
-| Exponent ** | `pipeline/grades.py` | `class_statistics` (standard deviation) |
-| Strings and string methods | `pipeline/clean.py`, `pipeline/validate.py`, `pipeline/run.py` | `clean_name` (strip, split, capitalize), `CleanStage.run` (upper), `print_summary` (ljust, rjust) |
-| if / elif / else | `pipeline/grades.py` | `remark` |
-| for loop, continue | `pipeline/validate.py`, `pipeline/clean.py` | `ValidateStage.run`, `CleanStage.run` |
-| while loop, break | `pipeline/grades.py` | `transmute` |
-| Lists | `pipeline/validate.py` | quiz scores list in `validate_row` |
-| Tuples | `pipeline/config.py` | `TRANSMUTATION_TABLE` |
-| Dictionaries | `pipeline/config.py`, `pipeline/process.py` | weights, `StudentGrade.compute` result |
-| Sets | `pipeline/clean.py` | `seen_ids` in `CleanStage.run` |
-| Functions and modules | `pipeline/` package | one module per stage |
-| Exceptions (custom) | `pipeline/exceptions.py` | `PipelineError`, `DataSourceError`, `MissingFieldError`, `InvalidScoreError`, `InvalidWeightError` |
-| try / except / else / finally | `pipeline/acquire.py` | `AcquireStage.run` |
-| File I/O | `pipeline/acquire.py`, `pipeline/store.py` | read CSV, `write_report`, `last_run.json` |
-| Recursion | `pipeline/grades.py` | `recursive_sum` (base case: empty list) |
-| Classes, objects, constructors, methods | `pipeline/process.py`, `pipeline/config.py` | `StudentGrade`, `GradingCriteria` |
-| _protected and __private | `pipeline/base.py` | `self._errors`, `self.__started_at` |
-| Inheritance and polymorphism | `pipeline/base.py` + every stage | `PipelineStage.run()` overridden by each stage |
-
-Member 1 and Member 3 should add rows for the topics in their own files (models, API, pages).
-
-## 8. REST API
-
-The API uses JSON and consistent `{ "error": "message" }` error responses.
-Instructor endpoints require an instructor session. Student grade endpoints require a
-student session. Mutating API requests require the `X-CSRF-Token` header.
-
-| Method | Path | Description | Request body | Role |
+| # | Stage | File | Input | Output |
 |---|---|---|---|---|
-| GET | `/api/users` | List users | None | Instructor |
-| POST | `/api/users` | Create a user | `username`, `password`, `role`, `full_name` | Instructor |
-| GET/PUT/DELETE | `/api/users/<id>` | Read, edit, or delete a user | PUT fields | Instructor |
-| GET/POST | `/api/classes` | List or create classes | `code`, `name`, `instructor_id` | Instructor |
-| GET/PUT/DELETE | `/api/classes/<id>` | Read, edit, or delete a class | PUT fields | Instructor |
-| GET/POST | `/api/scores` | List or create score rows | Score component fields | Instructor |
-| GET/PUT/DELETE | `/api/scores/<id>` | Read, edit, or delete a score row | PUT fields | Instructor |
-| GET/POST | `/api/grading-criteria` | List or create criteria | `class_id`, `weights`, `term_weights` | Instructor |
-| GET/PUT/DELETE | `/api/grading-criteria/<id>` | Read, edit, or delete criteria | PUT fields | Instructor |
-| GET | `/api/grades` | List class grades | None | Instructor |
-| GET | `/api/grades/my` | List the signed-in student's grades | None | Student |
-| GET | `/api/statistics/<class_id>` | Class statistics | None | Instructor |
-| GET | `/api/reports/<class_id>.csv` | Download a CSV report | None | Instructor |
-| GET | `/api/notifications/status` | Whether grade e-mails can be sent | None | Instructor |
-| POST | `/api/notifications/grades` | E-mail students their grade through Brevo | `class_id`, optional `student_ids` | Instructor |
+| 1 | Acquire | `pipeline/acquire.py` | a scores CSV | rows as dictionaries, each with its line number; `DataSourceError` if the file is missing or empty |
+| 2 | Validate | `pipeline/validate.py` | rows from Acquire | rows with scores as numbers (quizzes split by `;`); bad rows go to `rejected_rows.csv` with `MissingFieldError` or `InvalidScoreError` |
+| 3 | Clean | `pipeline/clean.py` | valid rows | trimmed names, uppercase IDs, duplicate IDs dropped (uses a set) |
+| 4 | Process | `pipeline/process.py`, `pipeline/grades.py` | clean rows | midterm %, final term %, final %, grade and remark per student, plus class statistics |
+| 5 | Model | none | | CS-01 is not a machine-learning project, so this stage is skipped |
+| 6 | Store | `pipeline/store.py` | results | rows in `computed_grades`, one log row per stage in `pipeline_runs`, `grade_report.csv`, `last_run.json` |
+| 7 | Serve and visualize | `api.py`, `app/templates/` | database rows | JSON from `/api`, the Pipeline and Statistics pages, CSV/PDF reports, e-mails |
 
-## 9. Frontend Pages
+Run it with `python -m pipeline.run`. The CSV Upload page and the Run button on the Pipeline page call the same `run_pipeline()`. The diagram is also in [docs/pipeline.md](docs/pipeline.md).
 
-The frontend provides the interface for viewing and understanding the information produced by the grade computation system.
+---
 
-The current frontend templates include:
+## Course Topics Used in the Code
 
-| **Page** | **Description** |
+| # | Topic | File | Function or where |
+|---|---|---|---|
+| 1 | Basic elements: variables, data types, comments, input, arithmetic operators (+ - * / // % **) | `pipeline/grades.py`, `pipeline/run.py` | `term_percentage()`, `final_percentage()`; `//` and `%` in `round_half_up()` and `format_run_time()`; `**` in `class_statistics()`; `input()` in `main()` with `--interactive` |
+| 2 | Strings, numbers, string methods | `pipeline/clean.py`, `pipeline/validate.py`, `pipeline/run.py` | `clean_name()` (strip, split, capitalize); `upper()` in `CleanStage.run()`; `parse_score()`; `ljust`, `rjust` in `print_summary()` |
+| 3 | Selection (if, if-else, if-elif-else) | `pipeline/grades.py`, `pipeline/validate.py` | `remark()`; required field checks in `validate_row()` |
+| 4 | Loops (while, for, break, continue) | `pipeline/grades.py`, `pipeline/validate.py`, `pipeline/clean.py` | `while` and `break` in `transmute()`; `for` and `continue` in `ValidateStage.run()` and `CleanStage.run()` |
+| 5 | Lists, tuples, dictionaries | `pipeline/config.py`, `pipeline/validate.py`, `pipeline/process.py`, `api.py` | `TRANSMUTATION_TABLE` (tuples); quiz score lists in `validate_row()`; weights and results as dictionaries; JSON responses |
+| 6 | Functions, modules, sets | `pipeline/`, `services/`, `pipeline/clean.py`, `api.py` | one module per stage and per outside service; `seen_ids` set in `CleanStage.run()`; `_duplicate_rows()` |
+| 7 | Exceptions (custom classes, try/except/else/finally) | `pipeline/exceptions.py`, `pipeline/acquire.py`, `services/charts.py`, `services/mailer.py`, `api.py` | `PipelineError`, `DataSourceError`, `MissingFieldError`, `InvalidScoreError`, `InvalidWeightError`, `ChartServiceError`, `MailError`; try/except/else/finally in `AcquireStage.run()`; `finally` removes the temp file in `upload_pipeline_run()` |
+| 8 | File input/output | `pipeline/acquire.py`, `pipeline/store.py`, `pipeline/run.py` | read the CSV; write `grade_report.csv`, `rejected_rows.csv`, `last_run.json` |
+| 9 | Recursion | `pipeline/grades.py` | `recursive_sum()` (base case: empty list) |
+| 10 | Classes, objects, instance variables, methods, constructors | `pipeline/process.py`, `pipeline/config.py`, `pipeline/run.py` | `StudentGrade`, `GradingCriteria`, `Pipeline` |
+| 11 | Access modifiers (_protected, __private) | `pipeline/base.py` | `self._errors`, `self.__started_at` |
+| 12 | Inheritance and polymorphism | `pipeline/base.py`, every stage, `services/report_pdf.py` | `PipelineStage.run()` overridden by each stage; `GradeBars(Flowable)` overrides `draw()` |
+| 13 | Git and GitHub | this repository | branches per member, pull requests, reviews |
+
+---
+
+## RESTful API Endpoints
+
+All endpoints return JSON. Errors look like `{ "error": "Friendly message" }`. Every POST, PUT and DELETE needs the `X-CSRF-Token` header (the pages send it).
+
+| Method | Endpoint | Description | Who can use it |
+|---|---|---|---|
+| GET · POST | `/api/users` | List users / create a user (`username`, `password`, `role`, `full_name`) | Instructor |
+| GET · PUT · DELETE | `/api/users/<id>` | Read, edit (name, role, password, active, e-mail) or delete a user | Instructor |
+| GET · POST | `/api/classes` | List classes / create a class (`code`, `name`, `instructor_id`) | Instructor |
+| GET · PUT · DELETE | `/api/classes/<id>` | Read, edit or delete a class | Instructor |
+| GET · POST | `/api/scores?class_id=` | List or add score rows (six scores, each 0 to 100) | Instructor |
+| GET · PUT · DELETE | `/api/scores/<id>` | Read, edit or delete a score row; the grade is recomputed | Instructor |
+| GET · POST | `/api/grading-criteria` | List or create criteria (`class_id`, `weights`, `term_weights`) | Instructor |
+| GET · PUT · DELETE | `/api/grading-criteria/<id>` | Read, edit or delete criteria; weights must add up to 100; every grade in the class is recomputed | Instructor |
+| GET | `/api/grades?class_id=` | Computed grades of a class | Instructor |
+| GET | `/api/grades/my` | The signed-in student's grades | Student |
+| GET | `/api/statistics/<class_id>` | Class statistics (count, average, highest, lowest, standard deviation, pass rate, distribution) | Instructor |
+| GET | `/api/charts/grade-distribution/<class_id>.png` | Grade chart image from QuickChart; `503` with a friendly error when it is down | Instructor |
+| GET | `/api/pipeline/runs/latest` | Last pipeline run: each stage, records in and out, rejected rows | Instructor |
+| POST | `/api/pipeline/runs` | Run the pipeline on `data/raw/scores.csv` | Instructor |
+| POST | `/api/pipeline/upload` | Upload a CSV (`file`, optional `class_id`), run the pipeline and save the scores | Instructor |
+| GET | `/api/reports/<class_id>.csv` · `/api/reports/<class_id>.pdf` | Grade report CSV download / PDF download | Instructor |
+| GET | `/api/notifications/status` | Whether grade e-mails are set up | Instructor |
+| POST | `/api/notifications/grades` | E-mail students their grade (`class_id`, optional `student_ids`) | Instructor |
+
+---
+
+## External APIs and Payments
+
+### External APIs
+
+| API | Link | Purpose | Key needed | Status | Code |
+|---|---|---|---|---|---|
+| QuickChart | https://quickchart.io/documentation/ | Grade distribution chart on the Statistics page | No | Live | `services/charts.py` → `GET /api/charts/grade-distribution/<class_id>.png` |
+| Brevo | https://developers.brevo.com/docs/send-a-transactional-email | Grade notice e-mail to students (free plan has a daily limit) | Yes (`BREVO_API_KEY`) | Live | `services/mailer.py` → `POST /api/notifications/grades` from the Grades page |
+
+How each service is written: `requests` with a timeout (QuickChart 5 seconds, Brevo 10 seconds), a status code check, and a custom error (`ChartServiceError`, `MailError`), all inside `try...except`. Chart images are cached. The browser only calls our own `/api` routes, so the Brevo key never reaches the browser. When a service is down, the page shows a friendly message and the system keeps working.
+
+> Brevo only sends from a sender address verified in Brevo (**Senders, domains & IPs**). Mail from a free address or an unauthenticated school domain may land in Spam.
+
+### Payments
+
+- CS-01 does not collect money, so no payment provider is used.
+
+Proof screenshots of the Brevo grade e-mail:
+
+| Grades page after sending | The e-mail the student gets |
 |---|---|
-| Dashboard | Displays summary cards and an overview of class performance. |
-| Grade Records | Presents the student grade list. |
-| Statistics | Provides an interface for viewing class statistics and grade distribution. |
-| Processing Pipeline | Shows the stages involved in processing student records. |
-| System Architecture | Presents the conceptual architecture and technology stack. |
-| AI Slop Comparison | Compares AI-generated interface examples with structured and improved code. |
-
-The frontend uses **HTML templates, CSS, and JavaScript**. Some displayed values and visualizations remain placeholders while backend integration is in progress.
-
-### Sign-in and Role Access
-
-Every account is a row in the `users` table with its own hashed password. Students sign in with their student ID
-(for example `2022-0001`); instructors sign in with their username (for example `instructor01`). Students see only
-their own grades. The Architecture page (`/architecture`) and the AI slop comparison (`/compare`) are public and
-linked from the sign-in page.
-
-Set `SECRET_KEY` to a long, random value before deployment. Set `SESSION_COOKIE_SECURE=true` when serving the site over HTTPS. For local development, the app generates an ephemeral session key if `SECRET_KEY` is not set.
+| ![Grades page with the sent message](docs/screenshots/grades-desktop.png) | ![Grade notice e-mail](docs/screenshots/grade-email.png) |
 
 ---
 
-## 10. System Architecture
+## Installation and Running
 
-The system follows a **layered architecture** that separates the user interface, application logic, grade processing, and data storage.
-
-### Architecture Layers
-
-1. **Presentation Layer** – Contains the HTML templates, CSS, and JavaScript used to display the system interface.
-2. **Application Layer** – Intended to handle application routes, user requests, and communication between the frontend and backend.
-3. **Processing Layer** – Contains the Python pipeline responsible for acquiring, validating, cleaning, processing, and storing student grade records.
-4. **Data Layer** – Intended to store processed grade records and pipeline history.
-5. **Reports and Visualization Layer** – Intended to present grade reports, class statistics, and charts.
-
-### Technology Stack
-
-| **Technology** | **Purpose** | **Status** |
-|---|---|---|
-| Python | Grade computation and processing pipeline | Existing |
-| Flask | Web application framework | In Progress |
-| SQLite | Database storage | In Progress |
-| HTML and CSS | Frontend structure and styling | In Progress |
-| JavaScript | Frontend interactions | In Progress |
-| QuickChart | Grade distribution visualization | Planned |
-| Brevo | Grade notice e-mails to students | Built (needs API key) |
-
----
-
-## 11. External API and Visualization
-
-The project plans to use **QuickChart** to generate visual representations of student grade data.
-
-### Planned Visualizations
-
-- **Grade Distribution Chart** – Shows the distribution of student grades.
-- **Class Performance Overview** – Presents an overview of the class's academic performance.
-- **Passing and Failing Distribution** – Illustrates the distribution of students who passed and failed.
-
-These visualizations are intended to help instructors understand and evaluate the overall performance of their classes.
-
-### Implementation Status
-
-> **Note:** QuickChart integration is currently planned. The dashboard and statistics templates contain placeholders while the required grade data and API integration are being prepared.
-
-### Grade e-mails (Brevo)
-
-On the **Grades** page the instructor types each student's e-mail (or adds an `email`
-column to the CSV upload), then clicks **Email grades**. Every student with an e-mail gets
-a grade notice in the app's colours; students with no e-mail are skipped. The small mail
-button on a row sends to that student only. The code is in `services/mailer.py` and calls
-Brevo's transactional e-mail API (`POST https://api.brevo.com/v3/smtp/email`) with a
-10 second timeout. Tests in `tests/test_mail.py` replace the HTTP call, so they never send mail.
-
-Setup:
-
-1. Make a free account at brevo.com.
-2. **Senders, domains & IPs** -> **Senders** -> add and verify the e-mail you will send from.
-3. **SMTP & API** -> **API keys** -> generate a key.
-4. Locally: put `BREVO_API_KEY`, `MAIL_FROM_EMAIL` (the verified sender) and `MAIL_FROM_NAME`
-   in your `.env` file (see below). On Render: add the same names in the web service's **Environment** tab.
-
-Without the key and sender, the **Email grades** button is switched off and the
-Architecture page shows Brevo as Inactive.
-
-### Settings file (.env)
-
-The app reads a `.env` file in the project folder when it starts (`python-dotenv`, loaded in `database.py`).
-Values already set in the environment, such as Render's, are not replaced. `.env` is in `.gitignore`.
+Requires **Python 3.11 or newer** (`python --version`).
 
 ```bat
+git clone https://github.com/nabi-hermione/ELEC4-Final-Project-Class-Record-and-Grade-Computation-Analyzer.git
+cd ELEC4-Final-Project-Class-Record-and-Grade-Computation-Analyzer
+python -m venv .venv
+.venv\Scripts\activate.bat
+pip install -r requirements.txt
 copy .env.example .env
-notepad .env
+python -m unittest discover -s tests -v
 python app.py
 ```
 
-Keep `SESSION_COOKIE_SECURE=false` and `DATABASE_URL` blank in your local `.env`; Render uses `true`
-and its own database URL.
+Then open http://127.0.0.1:8080 (always through the server, not by double-clicking an HTML file).
 
-## 12. Database setup and sample data
+| Command | What it does |
+|---|---|
+| `python app.py` | Starts the server on http://127.0.0.1:8080 and seeds the database if it is empty |
+| `flask --app app run --debug` | Starts Flask's debug server on http://127.0.0.1:5000 |
+| `pip list` | Shows the installed modules |
+| `python -m pipeline.run` | Runs the processing pipeline on `data/raw/scores.csv` |
+| `python -m scripts.seed` | Adds any missing sample data |
+| `python -m scripts.seed --reset` | Wipes the tables and adds fresh sample data |
+| `python -m unittest discover -s tests -v` | Runs all tests |
 
-The app uses PostgreSQL when `DATABASE_URL` is set. For local development it uses
-`data/class_record.db` through SQLite.
+> On Mac or Linux, use `source .venv/bin/activate` and `cp .env.example .env`. If Windows says "An attempt was made to access a socket in a way forbidden", change `PORT` in `.env` (for example `8090`).
 
-### Render PostgreSQL
+---
 
-1. In Render, create a PostgreSQL database.
-2. Open the database's **Connect** page and copy the **Internal Database URL**.
-3. In the Render web service, add `DATABASE_URL` with that internal URL.
-4. Add `SECRET_KEY` and `SESSION_COOKIE_SECURE=true`.
-5. Redeploy the web service. The app creates the tables and seeds fake records
-   automatically when the database is empty.
+## Environment Variables
 
-To inspect the live database, open the PostgreSQL database in Render and use
-**Connect** -> **PSQL Command**, or use the External Database URL in pgAdmin,
-DBeaver, or another PostgreSQL client.
+| Variable | Description | Example |
+|---|---|---|
+| `SECRET_KEY` | Signs the session cookie; blank locally makes a new one each start | a long random text |
+| `SESSION_COOKIE_SECURE` | `true` on Render (HTTPS only), `false` on your PC | `false` |
+| `DATABASE_URL` | PostgreSQL URL; blank locally uses SQLite | Render's Internal Database URL |
+| `DATABASE_PATH` | SQLite file (local) | `data/class_record.db` |
+| `SEED_RESET` | `true` for one deploy wipes the tables and seeds again | `false` |
+| `BREVO_API_KEY` | Brevo API key for grade e-mails (without it, no e-mail is sent and the button is off) | from Brevo: SMTP & API → API keys |
+| `MAIL_FROM_EMAIL` | Sender, verified in Brevo | `grades@example.com` |
+| `MAIL_FROM_NAME` | Sender name students see | `Class Record` |
+| `HOST`, `PORT` | Where `python app.py` listens (optional) | `127.0.0.1`, `8080` |
 
-Local seed command:
+Real values go in `.env` only. It is listed in `.gitignore`, so it is never committed.
+
+---
+
+## Database and Sample Data
+
+| Table | Columns |
+|---|---|
+| `users` | id, username (unique; student ID for students), password_hash, role (instructor / student), full_name, email, is_active, created_at |
+| `classes` | id, code (unique), name, instructor_id → users, created_at |
+| `grading_criteria` | id, class_id → classes, weights_json, term_weights_json, passing_percentage, max_score, updated_at |
+| `scores` | id, class_id → classes, student_id → users, mid_quizzes, mid_exam, mid_project, final_quizzes, final_exam, final_project |
+| `grades` | id, class_id → classes, student_id → users, midterm_percentage, final_term_percentage, final_percentage, grade, remark |
+| `computed_grades` | student_id, last_name, first_name, section, midterm_percentage, final_term_percentage, final_percentage, grade, remark, run_id |
+| `pipeline_runs` | id, run_id, stage, status, records_in, records_out, errors, run_time_ms, created_at |
+
+Run the seed:
 
 ```bat
 python -m scripts.seed
 ```
 
-The seed creates 25 fake instructors, 25 fake students (names and scores from the 25 clean rows of
-`data/raw/scores.csv`), 25 classes, 25 grading criteria rows, 25 score rows, 25 grade rows, 25 computed grades
-and 20 pipeline run rows (4 runs × 5 stages). It runs on every start and only adds what is missing.
-`python -m scripts.seed --reset` (or `SEED_RESET=true` on Render for one deploy) wipes the tables and seeds again.
+- 25 instructors and 25 students, with fake names and hashed passwords. Student names and scores come from the 25 clean rows of `data/raw/scores.csv`.
+- 25 classes, 25 grading criteria, 25 score rows, 25 grades and 25 computed grades; `instructor01` teaches CPE412-4A and CPE412-4B.
+- 20 pipeline run rows (4 runs × 5 stages).
+- `data/raw/scores.csv` has 30 rows: 25 good ones and 5 bad ones on purpose (missing ID, scores of -5, 105 and "abc", one duplicate ID).
+- The app seeds itself on every start and only adds what is missing. An older database without `users.email` gets the column added on start.
+
+### Test Login Accounts
 
 | Role | Username | Password |
 |---|---|---|
-| Instructor | `instructor01` to `instructor25` | `demo1234` |
-| Student | `2022-0001`, `2022-0003`, … (student ID) | `demo1234` |
+| Instructor | `instructor01` (to `instructor25`) | `demo1234` |
+| Student | `2022-0001`, `2022-0002`, `2022-0003` … (student ID) | `demo1234` |
 
-## 13. Testing
+---
 
-Run all tests: `python -m unittest discover -s tests -v`
+## Testing
 
-Save the output: `python -m unittest discover -s tests -v 2> docs/test-results.txt`
+```bat
+python -m unittest discover -s tests -v
+```
 
-Pipeline tests:
-- `tests/test_pipeline.py`: every stage with a good case, a bad case and an edge case; the overridden `run()` of each stage; the full pipeline run; `assertRaises` for `DataSourceError`, `MissingFieldError`, `InvalidScoreError`.
+Save the output:
+
+```bat
+python -m unittest discover -s tests -v 2> docs\test-results.txt
+```
+
+What the tests cover (88 tests, all passing):
+
+- `tests/test_pipeline.py`: every stage with a positive, negative and boundary case; each stage's overridden `run()` and the base class; the full pipeline run; `assertRaises` for `DataSourceError`, `MissingFieldError` and `InvalidScoreError`.
 - `tests/test_grades.py`: every row of the transmutation table, the 74.5 boundary, Passed/Failed/INC, known scores giving a known grade, custom weights, recursion, class statistics, `assertRaises` for `InvalidWeightError`.
+- `tests/test_api.py`: the API through the Flask test client: status codes and JSON, roles, bad input, duplicate users, criteria recomputing grades, CSV upload saving to a class, skipped and duplicate rows, CSV and PDF reports, seed counts.
+- `tests/test_web_auth.py`: login, logout, roles, CSRF, students seeing only their own grade, public pages, the CSV template download.
+- `tests/test_mail.py`: Brevo with `requests.post` **mocked**: sent, skipped, one student only, Brevo error, bad requests, saving an e-mail, HTML escaping.
+- `tests/test_services.py`: QuickChart with the request **mocked**: success, HTTP error, API failure, cache, bad data.
+- `tests/test_ai_slop.py`: the same 10 rules against the AI slop version and the engineered version.
 
-Sample data: `data/raw/scores.csv` has 30 rows (25 good fake students and 5 bad rows on purpose).
+Only the built-in `unittest` and `unittest.mock` are used. No extra test packages.
 
-![Test results](docs/screenshots/test-results.png)
+Saved results: [docs/test-results.txt](docs/test-results.txt)
 
-## 14. Deployment
+![unittest result](docs/screenshots/test-results.png)
 
-The Render web service uses:
+---
 
-- Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn app:app`
-- Environment variable: `DATABASE_URL` from the Render PostgreSQL database
-- Environment variables: `SECRET_KEY`, `SESSION_COOKIE_SECURE=true`
-- For grade e-mails: `BREVO_API_KEY`, `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME`
+## Deployment
 
-The app creates its schema and seed records at startup. Render PostgreSQL is
-persistent, so the database does not disappear when the web service restarts.
-The live URL must be placed in the README, repository About box, and presentation
-sign-up sheet.
+- **Platform:** Render (free tier), Web Service from the `main` branch, plus a free Render PostgreSQL database
+- **Build command:** `pip install -r requirements.txt` · **Start command:** `gunicorn app:app`
+- **Environment:** every variable from `.env.example`, with `DATABASE_URL` set to the database's Internal URL and `SESSION_COOKIE_SECURE=true`.
 
-## 15. AI Slop Comparison
+### Free-Tier Limits We Hit
 
-The project includes an **AI Slop Comparison** activity that evaluates quickly generated frontend examples against the improved project implementation.
+- The service sleeps after 15 minutes without visitors, so the first page load can take a while.
+- The free PostgreSQL database expires 30 days after it is created, so it has to be made again (the app re-seeds an empty database on start).
+- Brevo's free plan has a daily e-mail limit, and mail from an unauthenticated sender may land in Spam.
 
-### AI-Generated Interface Examples
+---
 
-Two original interface examples were created:
+## AI Slop vs. Engineered Comparison
 
-- **Dashboard Interface** – Displays summary cards, a student grades table, and grade distribution charts.
-- **CSV Score Upload Interface** – Includes a CSV file input, upload controls, format instructions, and a preview table.
+We asked an AI tool, with one short prompt each, for a dashboard and a CSV upload screen, and kept the output exactly as it came in `ai-slop/` (with desktop and phone screenshots). It is never deployed. The side-by-side screenshots are on the **Compare page** at `/compare`.
 
-The original examples are preserved in the `ai-slop/` directory, together with their desktop and mobile screenshots.
+| Aspect | AI slop | Engineered |
+|---|---|---|
+| Code structure | One 450 to 480 line HTML file per screen; markup, CSS and JS mixed; no backend | Flask pages, REST API, pipeline stage classes and services in separate files |
+| Readability | Long anonymous handlers, repeated markup, sample rows typed into the HTML | Small named functions and classes, one job each |
+| Validation | Checks only the file extension and header names in the browser | Server checks file type and size, required fields and every score 0 to 100, with clear messages |
+| Error handling | `alert()` pop-ups; nothing is sent, so no network errors | Loading / error / empty messages, one JSON error format, timeouts on outside APIs |
+| Security | No sign-in; anyone opening the file sees all grades | Hashed passwords, roles, HttpOnly cookie, CSRF token, students see only their own grade |
+| Accessibility | `alert()` pop-ups block the page; icon-only buttons | Labels on every field, skip link, focus outline, text with every colour |
+| Responsiveness | Bootstrap grid; wide tables only scroll sideways on phones | Tables become stacked cards under 560px; checked on a 390px screen |
+| Performance | Bootstrap, icons and Chart.js from a CDN | One small CSS and JS file; chart images cached |
+| Tests | None | 88 automated tests |
+| Documentation | A few inline comments | This README, Architecture page, comments |
 
-### Code Quality Comparison
+**Same rules on both versions** (`tests/test_ai_slop.py`, saved in [docs/ai-slop-test-results.txt](docs/ai-slop-test-results.txt)): the slop version **fails 9 of 10** checks: scores outside 0 to 100 accepted, duplicate IDs kept, nothing saved through an API, dashboard numbers typed into the HTML, `alert()` for errors, a quoted comma in a name breaks the CSV, no server check of the file type, no sign-in, and Bootstrap, icons and Chart.js from a CDN. It passes one: user text is not put into `innerHTML`.
 
-The comparison evaluates ten software quality criteria:
+> **Note:** AI-generated code is only a starting point. It must be reviewed, tested and improved before use.
 
-1. Code structure
-2. Readability
-3. Input validation
-4. Error handling
-5. Security
-6. Accessibility
-7. Responsiveness
-8. Performance
-9. Testing
-10. Documentation
+---
 
-The comparison identifies actual implementation differences, including the improved CSV parser, file-size checks, required-field validation, score-range validation, visible error messages, and limited preview rows.
+## AI Usage Disclosure
 
-### Testing Evidence
+We used AI tools as assistants during development. The team made the design decisions, applied every change through our own branches and pull requests, ran and tested the system, and deployed it.
 
-The project includes automated tests for:
+| Tool | What we used it for | What we did ourselves |
+|---|---|---|
+| ChatGPT (OpenAI) | Generating the "AI slop" dashboard and CSV upload screen in `ai-slop/`, one prompt each, kept unedited on purpose | Used it only for the AI slop vs. engineered comparison |
+| Claude (Anthropic) | Coding assistant: suggested and drafted code for the Flask pages and REST API, database and seed, pages and UI theme, CSV upload, external API services (QuickChart, Brevo), PDF and CSV reports, tests, and parts of this README; explained errors and Git steps | Chose the features, palette and flows; reviewed and applied the changes in our branches; ran the tests and tested every page on desktop and phone; set up Brevo, `.env` and Render; fixed issues we found while testing |
 
-- Grade computation and statistics (`tests/test_grades.py`)
-- Data processing pipeline (`tests/test_pipeline.py`)
-- External chart service (`tests/test_services.py`)
+---
 
-The project test suite completed with **67 tests passed**. These tests cover project logic, services, authentication, and database API behavior.
-
-### Screenshots
-
-Original AI Slop screenshots are preserved in `ai-slop/screenshots/` and copied to `app/static/images/ai-slop/` for display on the AI Slop Comparison page.
-
-### Important Notes
-
-- The original AI Slop examples are for comparison and are not part of the deployed application.
-- The improved CSV upload page currently performs demonstration validation only. It does not save records to the database.
-- AI-generated code should be reviewed, tested, and improved before being used in an actual application.
-
-## 16. Project Directory Structure
-
-The repository is organized into folders for the frontend, processing pipeline, configuration, data, documentation, and tests.
-
-| Directory or File | Description |
-|---|---|
-| `app/templates/` | HTML templates for the frontend pages. |
-| `app/static/css/` | Stylesheets for the user interface. |
-| `app/static/js/` | JavaScript files for frontend interactions. |
-| `ai-slop/` | AI-generated dashboard and CSV upload examples with screenshots. |
-| `config/` | Grading criteria configuration. |
-| `data/raw/` | Source CSV files containing student scores. |
-| `data/processed/` | Directory for processed output files. |
-| `docs/` | Project documentation and test results. |
-| `pipeline/` | Python modules for the grade processing pipeline. |
-| `tests/` | Automated tests for the pipeline and grade computation. |
-| `README.md` | Main project documentation.
-
-## 17. Contributors
+## Contributors
 
 | Name | GitHub username | Role |
-|------|-----------------|------|
+|---|---|---|
 | Nathalie Kate L. Torio | [@k8trio](https://github.com/k8trio) | Backend: Flask app, database, REST API, deployment |
 | Kate Diane G. Inoue | [@nabi-hermione](https://github.com/nabi-hermione) | Processing pipeline and grade computation |
-| Raphael Russel T. Rico | [@russelraphael3-design](https://github.com/russelraphael3-design) | Frontend: pages, statistics, external API |
+| Raphael Russel T. Rico | [@russelraphael3-design](https://github.com/russelraphael3-design) | Frontend: pages, statistics, external APIs |
