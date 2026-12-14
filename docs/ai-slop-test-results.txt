@@ -1,0 +1,19 @@
+test_ai_slop_version_fails_nine_of_ten_rules (tests.test_ai_slop.TestSameRulesBothVersions.test_ai_slop_version_fails_nine_of_ten_rules) ... ok
+test_engineered_version_passes_every_rule (tests.test_ai_slop.TestSameRulesBothVersions.test_engineered_version_passes_every_rule) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.251s
+
+OK
+
+Rule                                          AI slop  Engineered
+Scores outside 0 to 100 are rejected          Fail     Pass
+Duplicate student IDs are removed             Fail     Pass
+Uploaded scores are saved through an API      Fail     Pass
+Dashboard numbers come from real data         Fail     Pass
+Errors are shown on the page, not alert()     Fail     Pass
+CSV with a quoted comma is read correctly     Fail     Pass
+Server rejects a non-CSV file                 Fail     Pass
+Pages need a sign-in                          Fail     Pass
+No CSS/JS framework from a CDN                Fail     Pass
+User text is not put into innerHTML raw       Pass     Pass

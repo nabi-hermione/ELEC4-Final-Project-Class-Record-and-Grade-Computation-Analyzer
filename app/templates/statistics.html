@@ -1,261 +1,71 @@
 {% extends "base.html" %}
-
 {% block title %}Statistics{% endblock %}
-
 {% block content %}
-<div class="container-fluid py-4">
-
-    <!-- PAGE HEADER -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">Class Statistics</h2>
-            <p class="text-muted mb-0">
-                Analyze class performance and grade distribution.
-            </p>
-        </div>
-
-        <span class="badge text-bg-warning px-3 py-2">
-            <i class="bi bi-info-circle me-1"></i>
-            SIMULATED DATA
-        </span>
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Class performance</span>
+        <h1>Statistics</h1>
+        <p class="lead">Summary numbers for the class and a chart drawn by the QuickChart service.</p>
     </div>
-
-    <!-- DEMO NOTICE -->
-    <div class="alert alert-info d-flex align-items-start gap-2 mb-4">
-        <i class="bi bi-info-circle-fill mt-1"></i>
-        <div>
-            <strong>Demonstration Mode</strong>
-            <div class="small">
-                All statistical values and charts are illustrative sample data.
-                Actual results will be provided by the backend API.
-            </div>
-        </div>
+    <div class="toolbar">
+        <label class="visually-hidden" for="class-select">Class</label>
+        <select id="class-select" class="input input-sm" style="width:auto"></select>
     </div>
-
-    <!-- SUMMARY CARDS -->
-    <div class="row g-3 mb-4">
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="content-card h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1">Total Students</p>
-                        <h3 class="fw-bold mb-0">32</h3>
-                        <small class="text-muted">Sample records</small>
-                    </div>
-                    <i class="bi bi-people fs-2 text-primary"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="content-card h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1">Class Average</p>
-                        <h3 class="fw-bold mb-0">86.4</h3>
-                        <small class="text-muted">Sample average</small>
-                    </div>
-                    <i class="bi bi-graph-up-arrow fs-2 text-success"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="content-card h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1">Highest Grade</p>
-                        <h3 class="fw-bold mb-0">96</h3>
-                        <small class="text-muted">Sample highest</small>
-                    </div>
-                    <i class="bi bi-trophy fs-2 text-warning"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="content-card h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1">Pass Rate</p>
-                        <h3 class="fw-bold mb-0">84.4%</h3>
-                        <small class="text-muted">27 of 32 students</small>
-                    </div>
-                    <i class="bi bi-check-circle fs-2 text-success"></i>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- CHARTS -->
-    <div class="row g-3 mb-4">
-
-        <!-- GRADE DISTRIBUTION -->
-        <div class="col-12 col-lg-7">
-            <div class="content-card h-100">
-
-                <div class="mb-4">
-                    <h5 class="fw-bold mb-1">Grade Distribution</h5>
-                    <p class="text-muted small mb-0">
-                        Number of students per grade range
-                    </p>
-                </div>
-
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="small fw-semibold">90–100</span>
-                        <span class="small text-muted">4 students</span>
-                    </div>
-                    <div class="progress" style="height: 14px;">
-                        <div class="progress-bar bg-success" style="width: 12.5%"></div>
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="small fw-semibold">85–89</span>
-                        <span class="small text-muted">12 students</span>
-                    </div>
-                    <div class="progress" style="height: 14px;">
-                        <div class="progress-bar bg-primary" style="width: 37.5%"></div>
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="small fw-semibold">75–84</span>
-                        <span class="small text-muted">10 students</span>
-                    </div>
-                    <div class="progress" style="height: 14px;">
-                        <div class="progress-bar bg-info" style="width: 31.25%"></div>
-                    </div>
-                </div>
-
-                <div>
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="small fw-semibold">Below 75</span>
-                        <span class="small text-muted">6 students</span>
-                    </div>
-                    <div class="progress" style="height: 14px;">
-                        <div class="progress-bar bg-danger" style="width: 18.75%"></div>
-                    </div>
-                </div>
-
-                <div class="border-top mt-4 pt-3">
-                    <small class="text-muted">
-                        Illustrative grade distribution. Not actual student results.
-                    </small>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- PASSING OVERVIEW -->
-        <div class="col-12 col-lg-5">
-            <div class="content-card h-100">
-
-                <div class="mb-4">
-                    <h5 class="fw-bold mb-1">Passing Overview</h5>
-                    <p class="text-muted small mb-0">
-                        Sample passing and failing records
-                    </p>
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="fw-semibold">
-                        <i class="bi bi-check-circle-fill text-success me-2"></i>
-                        Passed
-                    </span>
-                    <strong class="text-success">27</strong>
-                </div>
-
-                <div class="progress mb-4" style="height: 16px;">
-                    <div class="progress-bar bg-success" style="width: 84.4%"></div>
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="fw-semibold">
-                        <i class="bi bi-x-circle-fill text-danger me-2"></i>
-                        Failed
-                    </span>
-                    <strong class="text-danger">5</strong>
-                </div>
-
-                <div class="progress mb-4" style="height: 16px;">
-                    <div class="progress-bar bg-danger" style="width: 15.6%"></div>
-                </div>
-
-                <div class="border-top pt-3">
-                    <div class="d-flex justify-content-between">
-                        <span class="text-muted small">Overall Pass Rate</span>
-                        <strong>84.4%</strong>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-    </div>
-
-    <!-- PERFORMANCE SUMMARY -->
-    <div class="content-card">
-
-        <div class="mb-3">
-            <h5 class="fw-bold mb-1">Performance Summary</h5>
-            <p class="text-muted small mb-0">
-                Statistical measures based on illustrative sample grades
-            </p>
-        </div>
-
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-
-                <thead class="table-light">
-                    <tr>
-                        <th>Metric</th>
-                        <th>Value</th>
-                        <th>Description</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr>
-                        <td>Highest Grade</td>
-                        <td><strong>96</strong></td>
-                        <td>Highest sample student grade</td>
-                    </tr>
-
-                    <tr>
-                        <td>Lowest Grade</td>
-                        <td><strong>68</strong></td>
-                        <td>Lowest sample student grade</td>
-                    </tr>
-
-                    <tr>
-                        <td>Passed Students</td>
-                        <td><strong class="text-success">27</strong></td>
-                        <td>Sample students meeting the passing requirement</td>
-                    </tr>
-
-                    <tr>
-                        <td>Failed Students</td>
-                        <td><strong class="text-danger">5</strong></td>
-                        <td>Sample students below the passing requirement</td>
-                    </tr>
-
-                    <tr>
-                        <td>Class Average</td>
-                        <td><strong>86.4</strong></td>
-                        <td>Average of illustrative student grades</td>
-                    </tr>
-                </tbody>
-
-            </table>
-        </div>
-
-    </div>
-
 </div>
+<div id="error"></div>
+<section class="kpis">
+    <div class="kpi"><span>Average</span><b id="s-avg">—</b><small>final percentage</small></div>
+    <div class="kpi"><span>Standard deviation</span><b id="s-sd">—</b><small>spread of final %</small></div>
+    <div class="kpi"><span>Highest / lowest</span><b id="s-range">—</b><small id="s-range-note">&nbsp;</small></div>
+    <div class="kpi"><span>Pass rate</span><b id="s-pass">—</b><small id="s-pass-note">&nbsp;</small></div>
+</section>
+<section class="grid-main">
+    <div class="card">
+        <div class="card-head"><div><h3>Grade bands</h3><small>Chart image from QuickChart</small></div><span class="tag" id="chart-tag">QuickChart</span></div>
+        <img id="chart" class="chart-img" alt="Bar chart of students per grade band" hidden>
+        <div id="chart-state" class="state"><span class="spinner"></span> Loading chart…</div>
+    </div>
+    <div class="card">
+        <div class="card-head"><div><h3>Students per band</h3><small>Counted from the class grades</small></div></div>
+        <table class="table"><thead><tr><th>Band</th><th class="num">Students</th><th class="num">Share</th></tr></thead><tbody id="bands"></tbody></table>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+    const { api, esc, num, classPicker } = window.App;
+    const $ = (id) => document.getElementById(id);
+
+    function loadChart(classId) {
+        const img = $("chart");
+        img.hidden = true;
+        $("chart-state").innerHTML = '<span class="spinner"></span> Loading chart…';
+        $("chart-state").hidden = false;
+        img.onload = () => { img.hidden = false; $("chart-state").hidden = true; $("chart-tag").className = "tag tag-good"; };
+        img.onerror = () => {
+            $("chart-state").textContent = "Chart unavailable right now (QuickChart did not answer). The numbers on the right are still correct.";
+            $("chart-tag").className = "tag tag-warn";
+        };
+        img.src = `/api/charts/grade-distribution/${classId}.png?t=${Date.now()}`;
+    }
+
+    async function load(classId) {
+        $("error").innerHTML = "";
+        loadChart(classId);
+        try {
+            const s = await api(`/api/statistics/${classId}`);
+            $("s-avg").innerHTML = `${num(s.average)}<i>%</i>`;
+            $("s-sd").textContent = num(s.std_dev);
+            $("s-range").textContent = `${num(s.highest, 1)} / ${num(s.lowest, 1)}`;
+            $("s-range-note").textContent = `${s.count} students`;
+            $("s-pass").innerHTML = `${num(s.pass_rate, 0)}<i>%</i>`;
+            $("s-pass-note").textContent = `${s.passed} passed · ${s.failed} failed`;
+            $("bands").innerHTML = s.distribution.map((b) => `<tr><td>${esc(b.label)}</td>
+                <td class="num strong">${b.count}</td><td class="num">${num((b.count / s.count) * 100, 0)}%</td></tr>`).join("");
+        } catch (error) { $("error").innerHTML = `<div class="alert alert-error">${esc(error.message)}</div>`; }
+    }
+    classPicker($("class-select"), load).catch((e) => { $("error").innerHTML = `<div class="alert alert-error">${esc(e.message)}</div>`; });
+})();
+</script>
 {% endblock %}

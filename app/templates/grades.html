@@ -1,209 +1,149 @@
 {% extends "base.html" %}
-
+{% from "_icons.html" import icon %}
 {% block title %}Grades{% endblock %}
-
 {% block content %}
-<div class="container-fluid py-4">
-
-    <!-- HEADER -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">Grade Records</h2>
-            <p class="text-muted mb-0">
-                View and monitor student academic performance.
-            </p>
-        </div>
-
-        <span class="badge text-bg-warning px-3 py-2">
-            <i class="bi bi-info-circle me-1"></i>
-            SIMULATED DATA
-        </span>
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Computed grades</span>
+        <h1>Grades</h1>
+        <p class="lead">Midterm, final term and final grade of every student, computed on the server.</p>
     </div>
-
-    <!-- NOTICE -->
-    <div class="alert alert-info d-flex gap-2 align-items-start">
-        <i class="bi bi-info-circle-fill mt-1"></i>
-        <div class="small">
-            <strong>Demonstration Mode</strong><br>
-            These are fictional sample student records for frontend testing.
-            Actual grades will come from the backend API.
-        </div>
+    <div class="toolbar">
+        <label class="visually-hidden" for="class-select">Class</label>
+        <select id="class-select" class="input input-sm" style="width:auto"></select>
+        <button class="btn" id="email-all" type="button" disabled>{{ icon('mail', 16) }} Email grades</button>
+        <a class="btn" id="export" href="#" download>{{ icon('download', 16) }} Export CSV</a>
+        <a class="btn btn-primary" id="export-pdf" href="#" download>{{ icon('download', 16) }} Export PDF</a>
     </div>
-
-    <!-- FILTERS -->
-    <div class="content-card mb-4">
-        <div class="row g-3 align-items-end">
-
-            <div class="col-12 col-md-5">
-                <label for="studentSearch" class="form-label fw-semibold">
-                    Search Student
-                </label>
-                <input
-                    type="search"
-                    id="studentSearch"
-                    class="form-control"
-                    placeholder="Search by student name or ID"
-                >
-            </div>
-
-            <div class="col-12 col-md-3">
-                <label for="termFilter" class="form-label fw-semibold">
-                    Term
-                </label>
-                <select id="termFilter" class="form-select">
-                    <option value="all">All Terms</option>
-                    <option value="midterm">Midterm</option>
-                    <option value="final">Final</option>
-                </select>
-            </div>
-
-            <div class="col-12 col-md-4">
-                <label for="statusFilter" class="form-label fw-semibold">
-                    Grade Status
-                </label>
-                <select id="statusFilter" class="form-select">
-                    <option value="all">All Results</option>
-                    <option value="passed">Passed</option>
-                    <option value="failed">Failed</option>
-                    <option value="inc">Incomplete</option>
-                </select>
-            </div>
-
-        </div>
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
-            <small class="text-muted" id="recordCount" aria-live="polite">
-                Showing 6 sample records
-            </small>
-
-            <button type="button" class="btn btn-outline-secondary btn-sm" id="resetFilters">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>
-                Reset Filters
-            </button>
-        </div>
-    </div>
-
-    <!-- GRADE TABLE -->
-    <div class="content-card">
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h5 class="fw-bold mb-1">Student Grade List</h5>
-                <p class="text-muted small mb-0">
-                    Computed grades and academic remarks
-                </p>
-            </div>
-
-            <span class="badge text-bg-light border px-3 py-2">
-                <i class="bi bi-database me-1"></i>
-                Demo Records
-            </span>
-        </div>
-
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-
-                <thead class="table-light">
-                    <tr>
-                        <th>Student ID</th>
-                        <th>Student Name</th>
-                        <th>Midterm</th>
-                        <th>Final</th>
-                        <th>Overall Grade</th>
-                        <th>Equivalent</th>
-                        <th>Remark</th>
-                    </tr>
-                </thead>
-
-                <tbody id="gradeTableBody">
-
-                    <tr data-name="maria santos" data-id="2026-001"
-                        data-term="final" data-status="passed">
-                        <td>2026-001</td>
-                        <td>Maria Santos</td>
-                        <td>88</td>
-                        <td>92</td>
-                        <td><strong>90</strong></td>
-                        <td>1.50</td>
-                        <td><span class="badge text-bg-success">Passed</span></td>
-                    </tr>
-
-                    <tr data-name="juan dela cruz" data-id="2026-002"
-                        data-term="final" data-status="passed">
-                        <td>2026-002</td>
-                        <td>Juan Dela Cruz</td>
-                        <td>85</td>
-                        <td>89</td>
-                        <td><strong>87</strong></td>
-                        <td>1.75</td>
-                        <td><span class="badge text-bg-success">Passed</span></td>
-                    </tr>
-
-                    <tr data-name="ana reyes" data-id="2026-003"
-                        data-term="midterm" data-status="passed">
-                        <td>2026-003</td>
-                        <td>Ana Reyes</td>
-                        <td>91</td>
-                        <td>88</td>
-                        <td><strong>90</strong></td>
-                        <td>1.50</td>
-                        <td><span class="badge text-bg-success">Passed</span></td>
-                    </tr>
-
-                    <tr data-name="pedro garcia" data-id="2026-004"
-                        data-term="final" data-status="failed">
-                        <td>2026-004</td>
-                        <td>Pedro Garcia</td>
-                        <td>72</td>
-                        <td>68</td>
-                        <td><strong>70</strong></td>
-                        <td>5.00</td>
-                        <td><span class="badge text-bg-danger">Failed</span></td>
-                    </tr>
-
-                    <tr data-name="liza mendoza" data-id="2026-005"
-                        data-term="midterm" data-status="passed">
-                        <td>2026-005</td>
-                        <td>Liza Mendoza</td>
-                        <td>86</td>
-                        <td>84</td>
-                        <td><strong>85</strong></td>
-                        <td>2.00</td>
-                        <td><span class="badge text-bg-success">Passed</span></td>
-                    </tr>
-
-                    <tr data-name="carlo ramos" data-id="2026-006"
-                        data-term="final" data-status="inc">
-                        <td>2026-006</td>
-                        <td>Carlo Ramos</td>
-                        <td>82</td>
-                        <td>—</td>
-                        <td><strong>—</strong></td>
-                        <td>—</td>
-                        <td><span class="badge text-bg-warning">Incomplete</span></td>
-                    </tr>
-
-                </tbody>
-
-            </table>
-        </div>
-
-        <!-- EMPTY STATE -->
-        <div id="gradeEmptyState" class="text-center py-5 d-none">
-            <i class="bi bi-search display-5 text-secondary"></i>
-            <h6 class="fw-semibold mt-3">No matching records</h6>
-            <p class="text-muted small mb-0">
-                Try changing your search or filter selections.
-            </p>
-        </div>
-
-        <div class="border-top mt-3 pt-3">
-            <small class="text-muted">
-                Sample records only. Not actual student information.
-            </small>
-        </div>
-
-    </div>
-
 </div>
+<div id="mail-panel" aria-live="polite"></div>
+<div class="card">
+    <div class="card-head">
+        <div><h3 id="title">Students</h3><small id="note">&nbsp;</small></div>
+        <div class="toolbar">
+            <label class="visually-hidden" for="search">Search</label>
+            <input id="search" class="input input-sm" type="search" placeholder="Search name or ID" style="width:220px">
+            <label class="visually-hidden" for="remark">Remark</label>
+            <select id="remark" class="input input-sm" style="width:auto"><option value="">All remarks</option><option>Passed</option><option>Failed</option></select>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table class="table stack">
+            <thead><tr><th>Student</th><th>E-mail</th><th class="num">Midterm %</th><th class="num">Final term %</th><th class="num">Final %</th><th>Grade</th><th>Remark</th></tr></thead>
+            <tbody id="rows"><tr><td colspan="7"><div class="state"><span class="spinner"></span> Loading…</div></td></tr></tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+    const { api, esc, num, gradePill, splitName, classPicker } = window.App;
+    const $ = (id) => document.getElementById(id);
+    let grades = [];
+    let classId = null;
+    let mailOn = false;
+    const panel = (kind, html, actions = "") => { $("mail-panel").innerHTML = html ? `<div class="alert alert-${kind} mail-panel"><span>${html}</span>${actions}</div>` : ""; };
+
+    function render() {
+        const text = $("search").value.trim().toLowerCase();
+        const remark = $("remark").value;
+        const shown = grades.filter((g) =>
+            (!remark || g.remark === remark) &&
+            (!text || `${g.student_name} ${g.student_username}`.toLowerCase().includes(text)));
+        $("note").textContent = `${shown.length} of ${grades.length} students`;
+        $("rows").innerHTML = shown.length ? shown.map((g) => `<tr>
+            <td><b>${esc(splitName(g.student_name))}</b><small>${esc(g.student_username)}</small></td>
+            <td data-label="E-mail"><div class="mail-cell">
+                <input class="input input-sm mail-input" type="email" data-id="${g.student_id}" value="${esc(g.student_email || "")}" placeholder="Add e-mail" aria-label="E-mail of ${esc(g.student_name)}">
+                <button class="btn btn-sm mail-one" type="button" data-id="${g.student_id}" title="Send this student their grade" ${mailOn && g.student_email ? "" : "disabled"}>{{ icon('mail', 14) }}<span class="visually-hidden">Send</span></button>
+            </div></td>
+            <td class="num" data-label="Midterm %">${num(g.midterm_percentage)}</td>
+            <td class="num" data-label="Final term %">${num(g.final_term_percentage)}</td>
+            <td class="num strong" data-label="Final %">${num(g.final_percentage)}</td>
+            <td data-label="Grade">${gradePill(g.grade, g.remark)}</td>
+            <td data-label="Remark"><span class="tag ${g.remark === "Passed" ? "tag-good" : "tag-bad"}">${esc(g.remark)}</span></td></tr>`).join("")
+            : `<tr><td colspan="7"><div class="state">No students match.</div></td></tr>`;
+    }
+
+    function summary(result) {
+        const parts = [];
+        if (result.sent.length) parts.push(`<b>Sent to ${result.sent.length}</b> student${result.sent.length === 1 ? "" : "s"}.`);
+        if (result.skipped.length) parts.push(`${result.skipped.length} skipped because they have no e-mail yet.`);
+        if (result.failed.length) parts.push(`${result.failed.length} could not be sent: ${esc(result.failed[0].reason)}`);
+        return parts.join(" ");
+    }
+
+    async function send(studentIds) {
+        const body = { class_id: Number(classId) };
+        if (studentIds) body.student_ids = studentIds;
+        panel("info", `<span class="spinner"></span> Sending grade e-mails…`);
+        try {
+            const result = await api("/api/notifications/grades", { method: "POST", body });
+            panel(result.failed.length ? "warn" : "success", summary(result));
+        } catch (error) {
+            panel("error", esc(error.message));
+        }
+    }
+
+    function askSendAll() {
+        const ready = grades.filter((g) => g.student_email).length;
+        if (!ready) {
+            panel("warn", "No student in this class has an e-mail yet. Type it in the E-mail column, or add an <code>email</code> column to your CSV upload.");
+            return;
+        }
+        const missing = grades.length - ready;
+        panel("info", `Send each student their grade by e-mail? <b>${ready}</b> will get one${missing ? `, ${missing} have no e-mail and will be skipped` : ""}.`,
+            `<span class="mail-actions"><button class="btn btn-sm btn-primary" id="confirm-send" type="button">Send now</button>
+            <button class="btn btn-sm" id="cancel-send" type="button">Cancel</button></span>`);
+        $("confirm-send").addEventListener("click", () => send(null));
+        $("cancel-send").addEventListener("click", () => panel());
+    }
+
+    $("rows").addEventListener("change", async (event) => {
+        const input = event.target.closest(".mail-input");
+        if (!input) return;
+        const student = grades.find((g) => String(g.student_id) === input.dataset.id);
+        try {
+            const saved = await api(`/api/users/${input.dataset.id}`, { method: "PUT", body: { email: input.value } });
+            student.student_email = saved.email;
+            input.classList.remove("is-invalid");
+            input.nextElementSibling.disabled = !(mailOn && saved.email);
+            panel("success", saved.email ? `Saved e-mail for ${esc(student.student_name)}.` : `Removed e-mail of ${esc(student.student_name)}.`);
+        } catch (error) {
+            input.classList.add("is-invalid");
+            panel("error", esc(error.message));
+        }
+    });
+    $("rows").addEventListener("click", (event) => {
+        const button = event.target.closest(".mail-one");
+        if (button) send([Number(button.dataset.id)]);
+    });
+    $("email-all").addEventListener("click", askSendAll);
+    api("/api/notifications/status").then((status) => {
+        mailOn = status.configured;
+        $("email-all").disabled = !mailOn;
+        $("email-all").title = mailOn ? `Sent from ${status.sender}` : "Sending e-mail is not set up yet";
+        render();
+    }).catch(() => {});
+
+    async function load(id) {
+        classId = id;
+        panel();
+        $("export").href = `/api/reports/${classId}.csv`;
+        $("export-pdf").href = `/api/reports/${classId}.pdf`;
+        $("title").textContent = $("class-select").selectedOptions[0]?.textContent || "Students";
+        try {
+            grades = (await api(`/api/grades?class_id=${classId}`))
+                .sort((a, b) => a.student_name.split(" ").pop().localeCompare(b.student_name.split(" ").pop()));
+            render();
+        } catch (error) {
+            $("rows").innerHTML = `<tr><td colspan="7"><div class="alert alert-error">${esc(error.message)}</div></td></tr>`;
+        }
+    }
+    $("search").addEventListener("input", render);
+    $("remark").addEventListener("change", render);
+    classPicker($("class-select"), load).catch((e) => { $("rows").innerHTML = `<tr><td colspan="7"><div class="alert alert-error">${esc(e.message)}</div></td></tr>`; });
+})();
+</script>
 {% endblock %}

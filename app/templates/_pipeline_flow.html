@@ -1,0 +1,8 @@
+<ol class="flow" aria-label="Processing pipeline stages">
+    <li><b>Acquire</b><small>{% if technical %}Read <code>data/raw/scores.csv</code> or an uploaded CSV{% else %}Read the uploaded scores file{% endif %}</small></li>
+    <li><b>Validate</b><small>Required fields, scores 0 to 100; {% if technical %}bad rows go to <code>rejected_rows.csv</code> with a reason{% else %}bad rows are set aside with a reason{% endif %}</small></li>
+    <li><b>Clean</b><small>Remove duplicate student IDs, tidy names and sections</small></li>
+    <li><b>Process</b><small>Weighted term %, final %, transmuted grade, remark, class statistics</small></li>
+    <li><b>Store</b><small>{% if technical %}Save to <code>computed_grades</code> and <code>pipeline_runs</code>, write the report CSV{% else %}Save the grades and a log of this run{% endif %}</small></li>
+    <li><b>Serve</b><small>{% if technical %}REST API, dashboard, statistics and QuickChart chart{% else %}Dashboard, grades, statistics and reports{% endif %}</small></li>
+</ol>

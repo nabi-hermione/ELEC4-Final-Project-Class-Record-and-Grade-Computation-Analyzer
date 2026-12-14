@@ -1,320 +1,133 @@
 {% extends "base.html" %}
-
+{% from "_icons.html" import icon %}
 {% block title %}Dashboard{% endblock %}
-
 {% block content %}
-<div class="container-fluid py-4 dashboard-page">
-
-    <!-- DASHBOARD HEADER -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <span class="text-primary fw-semibold small text-uppercase">
-                <i class="bi bi-grid-1x2-fill me-1"></i> Overview
-            </span>
-            <h2 class="fw-bold mb-1 mt-1">Dashboard</h2>
-            <p class="text-muted mb-0">
-                Monitor student records and grade computation performance.
-            </p>
-        </div>
-
-        <span class="badge text-bg-warning px-3 py-2">
-            <i class="bi bi-info-circle me-1"></i>
-            SIMULATED DATA
-        </span>
+<div class="page-head">
+    <div>
+        <span class="eyebrow" id="class-label">Overview</span>
+        <h1>Dashboard</h1>
+        <p class="lead" id="lead">Grades and the last pipeline run, straight from the database.</p>
     </div>
-
-    <!-- DEMONSTRATION NOTICE -->
-    <div class="alert alert-info d-flex align-items-start gap-3 mb-4" role="alert">
-        <i class="bi bi-info-circle-fill fs-5"></i>
-        <div>
-            <strong>Demonstration Mode</strong>
-            <div class="small mt-1">
-                Dashboard figures are sample values for frontend demonstration.
-                Actual records will be supplied through the project API after backend integration.
-            </div>
-        </div>
+    <div class="toolbar">
+        <label class="visually-hidden" for="class-select">Class</label>
+        <select id="class-select" class="input input-sm" style="width:auto"></select>
+        <a class="btn" id="export" href="#" download>{{ icon('download', 16) }} Export CSV</a>
+        <a class="btn btn-primary" id="export-pdf" href="#" download>{{ icon('download', 16) }} Export PDF</a>
     </div>
-
-    <!-- SUMMARY CARDS -->
-    <div class="row g-3 mb-4">
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="content-card dashboard-stat-card h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted small fw-semibold mb-2">Students Processed</p>
-                        <h3 class="fw-bold mb-1">32</h3>
-                        <small class="text-muted">Sample records</small>
-                    </div>
-                    <div class="dashboard-icon icon-primary">
-                        <i class="bi bi-people-fill"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="content-card dashboard-stat-card h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted small fw-semibold mb-2">Class Average</p>
-                        <h3 class="fw-bold mb-1">86.4</h3>
-                        <small class="text-muted">Sample average</small>
-                    </div>
-                    <div class="dashboard-icon icon-success">
-                        <i class="bi bi-bar-chart-fill"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="content-card dashboard-stat-card h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted small fw-semibold mb-2">Highest Grade</p>
-                        <h3 class="fw-bold mb-1">96</h3>
-                        <small class="text-muted">Sample highest</small>
-                    </div>
-                    <div class="dashboard-icon icon-warning">
-                        <i class="bi bi-trophy-fill"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="content-card dashboard-stat-card h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted small fw-semibold mb-2">Lowest Grade</p>
-                        <h3 class="fw-bold mb-1">68</h3>
-                        <small class="text-muted">Sample lowest</small>
-                    </div>
-                    <div class="dashboard-icon icon-danger">
-                        <i class="bi bi-graph-down-arrow"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- PERFORMANCE OVERVIEW -->
-    <div class="row g-3 mb-4">
-
-        <!-- GRADE DISTRIBUTION -->
-        <div class="col-12 col-lg-8">
-            <div class="content-card h-100">
-
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <div>
-                        <h5 class="fw-bold mb-1">Grade Distribution</h5>
-                        <p class="text-muted small mb-0">
-                            Distribution of students across grade ranges
-                        </p>
-                    </div>
-                    <div class="dashboard-section-icon">
-                        <i class="bi bi-bar-chart-line-fill"></i>
-                    </div>
-                </div>
-
-                <div class="grade-distribution-item mb-4">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="small fw-semibold">90–100</span>
-                        <span class="small text-muted">4 students · 12.5%</span>
-                    </div>
-                    <div class="progress dashboard-progress">
-                        <div class="progress-bar bg-success" style="width: 12.5%"
-                             role="progressbar" aria-valuenow="12.5"
-                             aria-valuemin="0" aria-valuemax="100"
-                             aria-label="90 to 100 grade range"></div>
-                    </div>
-                </div>
-
-                <div class="grade-distribution-item mb-4">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="small fw-semibold">85–89</span>
-                        <span class="small text-muted">12 students · 37.5%</span>
-                    </div>
-                    <div class="progress dashboard-progress">
-                        <div class="progress-bar bg-primary" style="width: 37.5%"
-                             role="progressbar" aria-valuenow="37.5"
-                             aria-valuemin="0" aria-valuemax="100"
-                             aria-label="85 to 89 grade range"></div>
-                    </div>
-                </div>
-
-                <div class="grade-distribution-item mb-4">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="small fw-semibold">75–84</span>
-                        <span class="small text-muted">10 students · 31.25%</span>
-                    </div>
-                    <div class="progress dashboard-progress">
-                        <div class="progress-bar bg-info" style="width: 31.25%"
-                             role="progressbar" aria-valuenow="31.25"
-                             aria-valuemin="0" aria-valuemax="100"
-                             aria-label="75 to 84 grade range"></div>
-                    </div>
-                </div>
-
-                <div class="grade-distribution-item">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="small fw-semibold">Below 75</span>
-                        <span class="small text-muted">6 students · 18.75%</span>
-                    </div>
-                    <div class="progress dashboard-progress">
-                        <div class="progress-bar bg-danger" style="width: 18.75%"
-                             role="progressbar" aria-valuenow="18.75"
-                             aria-valuemin="0" aria-valuemax="100"
-                             aria-label="Below 75 grade range"></div>
-                    </div>
-                </div>
-
-                <div class="border-top mt-4 pt-3">
-                    <small class="text-muted">
-                        <i class="bi bi-info-circle me-1"></i>
-                        Illustrative distribution only. Not connected to actual grade records.
-                    </small>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- CLASS RESULTS -->
-        <div class="col-12 col-lg-4">
-            <div class="content-card h-100">
-
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <h5 class="fw-bold mb-0">Class Results</h5>
-                    <div class="dashboard-section-icon">
-                        <i class="bi bi-clipboard-data"></i>
-                    </div>
-                </div>
-
-                <p class="text-muted small mb-4">
-                    Sample passing and failing summary
-                </p>
-
-                <div class="result-summary-item d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
-                    <div>
-                        <span class="text-muted small">Passed</span>
-                        <h4 class="fw-bold text-success mb-0">27</h4>
-                    </div>
-                    <div class="dashboard-icon icon-success">
-                        <i class="bi bi-check-circle-fill"></i>
-                    </div>
-                </div>
-
-                <div class="result-summary-item d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
-                    <div>
-                        <span class="text-muted small">Failed</span>
-                        <h4 class="fw-bold text-danger mb-0">5</h4>
-                    </div>
-                    <div class="dashboard-icon icon-danger">
-                        <i class="bi bi-x-circle-fill"></i>
-                    </div>
-                </div>
-
-                <div class="mt-4">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted small fw-semibold">Pass Rate</span>
-                        <strong class="text-success">84.4%</strong>
-                    </div>
-                    <div class="progress dashboard-progress">
-                        <div class="progress-bar bg-success" style="width: 84.4%"
-                             role="progressbar" aria-valuenow="84.4"
-                             aria-valuemin="0" aria-valuemax="100"
-                             aria-label="Sample pass rate"></div>
-                    </div>
-                </div>
-
-                <small class="text-muted d-block mt-3">
-                    Based on illustrative sample values.
-                </small>
-
-            </div>
-        </div>
-
-    </div>
-
-    <!-- RECENT PIPELINE ACTIVITY -->
-    <div class="content-card">
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h5 class="fw-bold mb-1">Recent Pipeline Activity</h5>
-                <p class="text-muted small mb-0">
-                    Example of grade processing activities
-                </p>
-            </div>
-
-            <span class="badge text-bg-light border px-3 py-2">
-                <i class="bi bi-clock-history me-1"></i>
-                Demo History
-            </span>
-        </div>
-
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-
-                <thead class="table-light">
-                    <tr>
-                        <th scope="col">Activity</th>
-                        <th scope="col">Date</th>
-                        <th scope="col">Records</th>
-                        <th scope="col">Status</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr>
-                        <td>
-                            <i class="bi bi-file-earmark-arrow-up text-primary me-2"></i>
-                            CSV Acquisition
-                        </td>
-                        <td>Sample Run 01</td>
-                        <td>32</td>
-                        <td>
-                            <span class="badge text-bg-success">Completed</span>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <i class="bi bi-shield-check text-success me-2"></i>
-                            Data Validation
-                        </td>
-                        <td>Sample Run 01</td>
-                        <td>32</td>
-                        <td>
-                            <span class="badge text-bg-success">Completed</span>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <i class="bi bi-calculator text-warning me-2"></i>
-                            Grade Computation
-                        </td>
-                        <td>Sample Run 01</td>
-                        <td>32</td>
-                        <td>
-                            <span class="badge text-bg-success">Completed</span>
-                        </td>
-                    </tr>
-                </tbody>
-
-            </table>
-        </div>
-
-        <div class="border-top mt-3 pt-3">
-            <small class="text-muted">
-                These activities are demonstration entries, not actual pipeline execution logs.
-            </small>
-        </div>
-
-    </div>
-
 </div>
+<div id="error"></div>
+
+<section class="kpis" aria-label="Class summary">
+    <div class="kpi"><span>Students graded</span><b id="k-count">—</b><small id="k-count-note">&nbsp;</small></div>
+    <div class="kpi"><span>Class average</span><b id="k-avg">—</b><small id="k-avg-note">&nbsp;</small></div>
+    <div class="kpi"><span>Pass rate</span><b id="k-pass">—</b><small id="k-pass-note">&nbsp;</small><div class="meter"><div id="k-meter" style="width:0"></div></div></div>
+    <div class="kpi"><span>Highest</span><b id="k-high">—</b><small id="k-high-note">&nbsp;</small></div>
+</section>
+
+<section class="grid-main">
+    <div class="card">
+        <div class="card-head"><div><h3>Grade distribution</h3><small>Number of students per final grade</small></div><a class="tag" href="{{ url_for('statistics') }}">More statistics</a></div>
+        <div id="bars" class="bars" role="img" aria-label="Grade distribution chart"></div>
+    </div>
+    <div class="card">
+        <div class="card-head"><div><h3>Last pipeline run</h3><small id="run-note">&nbsp;</small></div><a class="tag" href="{{ url_for('pipeline') }}">Open pipeline</a></div>
+        <div id="stages" class="stages"></div>
+    </div>
+</section>
+
+<section class="grid-2">
+    <div class="card">
+        <div class="card-head"><div><h3>Top students</h3><small>Ranked by final percentage</small></div><a href="{{ url_for('grades') }}">View all grades</a></div>
+        <div class="table-wrap"><table class="table stack"><thead><tr><th>Student</th><th class="num">Midterm</th><th class="num">Final term</th><th class="num">Final %</th><th>Grade</th></tr></thead><tbody id="top"></tbody></table></div>
+    </div>
+    <div class="card">
+        <div class="card-head"><div><h3>Needs attention</h3><small id="risk-note">Below the passing mark</small></div><a href="{{ url_for('class_record') }}">Open class record</a></div>
+        <div class="table-wrap"><table class="table stack"><thead><tr><th>Student</th><th class="num">Midterm</th><th class="num">Final term</th><th class="num">Final %</th><th>Grade</th></tr></thead><tbody id="risk"></tbody></table></div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+    const { api, esc, num, gradePill, splitName, classPicker } = window.App;
+    const $ = (id) => document.getElementById(id);
+    const GRADES = ["1.00", "1.25", "1.50", "1.75", "2.00", "2.25", "2.50", "2.75", "3.00", "5.00"];
+
+    function row(g) {
+        return `<tr><td><b>${esc(splitName(g.student_name))}</b><small>${esc(g.student_username)} · ${esc(g.class_code)}</small></td>
+            <td class="num" data-label="Midterm">${num(g.midterm_percentage, 1)}</td>
+            <td class="num" data-label="Final term">${num(g.final_term_percentage, 1)}</td>
+            <td class="num strong" data-label="Final %">${num(g.final_percentage)}</td>
+            <td data-label="Grade">${gradePill(g.grade, g.remark)}</td></tr>`;
+    }
+
+    function bars(grades) {
+        const counts = GRADES.map((label) => grades.filter((g) => num(g.grade) === label).length);
+        const max = Math.max(1, ...counts);
+        $("bars").innerHTML = GRADES.map((label, i) => `
+            <div class="bar ${label === "5.00" ? "fail" : ""}">
+                <span class="value">${counts[i]}</span>
+                <div class="fill" style="height:${(counts[i] / max) * 100}%"></div>
+                <span class="label">${label}</span>
+            </div>`).join("");
+    }
+
+    async function loadRun() {
+        try {
+            const run = await api("/api/pipeline/runs/latest");
+            const total = run.stages.reduce((sum, s) => sum + Number(s.run_time_ms || 0), 0);
+            $("run-note").textContent = `Run #${run.run_id} · ${total.toFixed(1)} ms total`;
+            $("stages").innerHTML = run.stages.map((s, i) => {
+                const dropped = s.records_in ? s.records_in - s.records_out : 0;
+                const tag = s.status !== "done" ? `<span class="tag tag-bad">${esc(s.status)}</span>`
+                    : dropped > 0 ? `<span class="tag tag-bad">−${dropped} ${s.stage === "Clean" ? "duplicate" : "rejected"}</span>`
+                    : `<span class="tag tag-good">ok</span>`;
+                return `<div class="stage ${esc(s.status)}"><span class="n">${i + 1}</span><b>${esc(s.stage)}</b>
+                    <small>${s.records_in} → ${s.records_out} · ${num(s.run_time_ms, 1)} ms</small>${tag}</div>`;
+            }).join("");
+        } catch (error) {
+            $("stages").innerHTML = `<div class="state">${esc(error.message)}</div>`;
+        }
+    }
+
+    async function load(classId) {
+        $("error").innerHTML = "";
+        $("export").href = `/api/reports/${classId}.csv`;
+        $("export-pdf").href = `/api/reports/${classId}.pdf`;
+        try {
+            const [stats, grades] = await Promise.all([
+                api(`/api/statistics/${classId}`),
+                api(`/api/grades?class_id=${classId}`),
+            ]);
+            const sorted = [...grades].sort((a, b) => b.final_percentage - a.final_percentage);
+            const best = sorted[0];
+            $("k-count").textContent = stats.count;
+            $("k-count-note").textContent = `${stats.passed} passed · ${stats.failed} failed`;
+            $("k-avg").innerHTML = `${num(stats.average, 1)}<i>%</i>`;
+            $("k-avg-note").textContent = `Std. dev. ${num(stats.std_dev)} · lowest ${num(stats.lowest)}`;
+            $("k-pass").innerHTML = `${Math.round(stats.pass_rate)}<i>%</i>`;
+            $("k-pass-note").textContent = `${stats.passed} of ${stats.count} students`;
+            $("k-meter").style.width = `${stats.pass_rate}%`;
+            $("k-high").textContent = num(stats.highest);
+            $("k-high-note").textContent = best ? `${best.student_name} · grade ${num(best.grade)}` : "";
+            bars(grades);
+            $("top").innerHTML = sorted.slice(0, 5).map(row).join("");
+            const risk = sorted.filter((g) => g.remark !== "Passed").reverse();
+            $("risk-note").textContent = `${risk.length} below the passing mark`;
+            $("risk").innerHTML = risk.length ? risk.map(row).join("")
+                : `<tr><td colspan="5"><div class="state">Everyone in this class is passing.</div></td></tr>`;
+        } catch (error) {
+            $("error").innerHTML = `<div class="alert alert-error">${esc(error.message)}</div>`;
+        }
+    }
+
+    classPicker($("class-select"), (id) => {
+        const option = $("class-select").selectedOptions[0];
+        $("class-label").textContent = option ? option.textContent : "Overview";
+        load(id);
+    }).catch((error) => { $("error").innerHTML = `<div class="alert alert-error">${esc(error.message)}</div>`; });
+    loadRun();
+})();
+</script>
 {% endblock %}
