@@ -3,6 +3,11 @@ import sqlite3
 
 import psycopg2
 from psycopg2.extras import RealDictCursor
+from dotenv import load_dotenv
+
+# Read settings from a .env file in the project folder (local runs).
+# Variables already set, like the ones in Render's Environment tab, win.
+load_dotenv()
 
 
 def database_url():
@@ -80,13 +85,18 @@ def init_database():
         statement = statement.strip()
         if statement:
             execute(statement)
+    _add_column_if_missing("users", "email", "TEXT")
+    _add_column_if_missing("users", "section", "TEXT")
 
+
+def _add_column_if_missing(table, column, column_type):
+    """Add a column to a table made by an older version of the app (the live database)."""
     if is_postgres():
-        execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS section TEXT")
-    else:
-        columns = fetch_all("PRAGMA table_info(users)")
-        if not any(column["name"] == "section" for column in columns):
-            execute("ALTER TABLE users ADD COLUMN section TEXT")
+        execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {column} {column_type}")
+        return
+    columns = [row["name"] for row in fetch_all(f"PRAGMA table_info({table})")]
+    if column not in columns:
+        execute(f"ALTER TABLE {table} ADD COLUMN {column} {column_type}")
 
 
 if is_postgres():
@@ -109,6 +119,7 @@ CREATE TABLE IF NOT EXISTS users (
     role TEXT NOT NULL CHECK (role IN ('instructor', 'student')),
     full_name TEXT NOT NULL,
     section TEXT,
+    email TEXT,
     is_active {BOOL_TYPE} NOT NULL DEFAULT {BOOL_DEFAULT},
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

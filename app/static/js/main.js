@@ -1,222 +1,86 @@
-document.addEventListener("DOMContentLoaded", function () {
-    console.log("Class Record Analyzer frontend loaded.");
+/* Shared helpers for every signed-in page. Data always comes from our own /api. */
+(function () {
+    "use strict";
 
-    // ==========================================
-    // GRADES PAGE: SEARCH AND FILTERS
-    // ==========================================
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";
 
-    const searchInput = document.getElementById("studentSearch");
-    const termFilter = document.getElementById("termFilter");
-    const statusFilter = document.getElementById("statusFilter");
-    const resetButton = document.getElementById("resetFilters");
-    const gradeTableBody = document.getElementById("gradeTableBody");
-    const gradeEmptyState = document.getElementById("gradeEmptyState");
-    const gradeRecordCount = document.getElementById("recordCount");
-
-    if (
-        searchInput &&
-        termFilter &&
-        statusFilter &&
-        resetButton &&
-        gradeTableBody
-    ) {
-        const gradeRows = Array.from(gradeTableBody.querySelectorAll("tr"));
-
-        function filterGrades() {
-            const searchValue = searchInput.value.trim().toLowerCase();
-            const selectedTerm = termFilter.value;
-            const selectedStatus = statusFilter.value;
-
-            let visibleCount = 0;
-
-            gradeRows.forEach(function (row) {
-                const studentName = row.dataset.name || "";
-                const studentId = row.dataset.id || "";
-                const studentTerm = row.dataset.term || "";
-                const studentStatus = row.dataset.status || "";
-
-                const matchesSearch =
-                    studentName.includes(searchValue) ||
-                    studentId.includes(searchValue);
-
-                const matchesTerm =
-                    selectedTerm === "all" ||
-                    studentTerm === selectedTerm;
-
-                const matchesStatus =
-                    selectedStatus === "all" ||
-                    studentStatus === selectedStatus;
-
-                const shouldShow =
-                    matchesSearch && matchesTerm && matchesStatus;
-
-                row.classList.toggle("d-none", !shouldShow);
-
-                if (shouldShow) {
-                    visibleCount++;
-                }
-            });
-
-            if (gradeRecordCount) {
-                gradeRecordCount.textContent =
-                    `Showing ${visibleCount} of ${gradeRows.length} sample records`;
-            }
-
-            if (gradeEmptyState) {
-                gradeEmptyState.classList.toggle("d-none", visibleCount !== 0);
-            }
-
-            gradeTableBody.classList.toggle("d-none", visibleCount === 0);
+    /** Call our REST API. Throws an Error with the server's message on 4xx/5xx. */
+    async function api(path, options = {}) {
+        const init = { credentials: "same-origin", headers: {}, ...options };
+        if (init.body && !(init.body instanceof FormData)) {
+            init.headers["Content-Type"] = "application/json";
+            init.body = JSON.stringify(init.body);
         }
-
-        searchInput.addEventListener("input", filterGrades);
-        termFilter.addEventListener("change", filterGrades);
-        statusFilter.addEventListener("change", filterGrades);
-
-        resetButton.addEventListener("click", function () {
-            searchInput.value = "";
-            termFilter.value = "all";
-            statusFilter.value = "all";
-
-            filterGrades();
-        });
-
-        filterGrades();
+        if (init.method && init.method !== "GET") init.headers["X-CSRF-Token"] = csrf;
+        let response;
+        try {
+            response = await fetch(path, init);
+        } catch (error) {
+            throw new Error("Cannot reach the server. Check your connection and try again.");
+        }
+        if (response.status === 401) {
+            window.location.href = "/login";
+            throw new Error("Your session ended. Please sign in again.");
+        }
+        if (response.status === 204) return null;
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+        return data;
     }
 
-    // ==========================================
-    // CLASS RECORD PAGE: SEARCH AND FILTERS
-    // ==========================================
-
-    const recordSearch = document.getElementById("recordSearch");
-    const recordStatus = document.getElementById("recordStatus");
-    const resetRecordFilters = document.getElementById("resetRecordFilters");
-    const classRecordBody = document.getElementById("classRecordBody");
-    const recordEmptyState = document.getElementById("recordEmptyState");
-    const classRecordCount = document.getElementById("recordCount");
-
-    if (
-        recordSearch &&
-        recordStatus &&
-        resetRecordFilters &&
-        classRecordBody
-    ) {
-        const classRecordRows = Array.from(
-            classRecordBody.querySelectorAll("tr")
-        );
-
-        function filterClassRecords() {
-            const keyword = recordSearch.value.trim().toLowerCase();
-            const selectedStatus = recordStatus.value;
-
-            let visibleCount = 0;
-
-            classRecordRows.forEach(function (row) {
-                const studentName = row.dataset.name || "";
-                const studentId = row.dataset.id || "";
-                const studentStatus = row.dataset.status || "";
-
-                const matchesSearch =
-                    studentName.includes(keyword) ||
-                    studentId.includes(keyword);
-
-                const matchesStatus =
-                    selectedStatus === "all" ||
-                    studentStatus === selectedStatus;
-
-                const shouldShow = matchesSearch && matchesStatus;
-
-                row.classList.toggle("d-none", !shouldShow);
-
-                if (shouldShow) {
-                    visibleCount++;
-                }
-            });
-
-            if (classRecordCount) {
-                classRecordCount.textContent =
-                    `Showing ${visibleCount} of ${classRecordRows.length} sample records`;
-            }
-
-            if (recordEmptyState) {
-                recordEmptyState.classList.toggle("d-none", visibleCount !== 0);
-            }
-
-            classRecordBody.classList.toggle("d-none", visibleCount === 0);
-        }
-
-        recordSearch.addEventListener("input", filterClassRecords);
-        recordStatus.addEventListener("change", filterClassRecords);
-
-        resetRecordFilters.addEventListener("click", function () {
-            recordSearch.value = "";
-            recordStatus.value = "all";
-
-            filterClassRecords();
-        });
-
-        filterClassRecords();
-
-        // CLASS RECORD: CSV EXPORT
-
-        const exportButton = document.getElementById("exportClassRecord");
-
-        if (exportButton) {
-            exportButton.addEventListener("click", function () {
-                const visibleRows = classRecordRows.filter(
-                    row => !row.classList.contains("d-none")
-                );
-
-                if (visibleRows.length === 0) {
-                    alert("There are no visible records to export.");
-                    return;
-                }
-
-                const headers = [
-                    "Student ID",
-                    "Student Name",
-                    "Quiz",
-                    "Assignment",
-                    "Exam",
-                    "Computed Grade",
-                    "Transmuted Grade",
-                    "Status"
-                ];
-
-                const csvRows = [headers];
-
-                visibleRows.forEach(function (row) {
-                    const values = Array.from(row.cells).map(
-                        cell => cell.innerText.trim()
-                    );
-
-                    csvRows.push(values);
-                });
-
-                function escapeCSV(value) {
-                    return '"' + String(value).replace(/"/g, '""') + '"';
-                }
-
-                const csvContent = csvRows
-                    .map(row => row.map(escapeCSV).join(","))
-                    .join("\r\n");
-
-                const blob = new Blob(["\uFEFF" + csvContent], {
-                    type: "text/csv;charset=utf-8;"
-                });
-
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
-
-                link.href = url;
-                link.download = "class-record-demo.csv";
-
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-
-                URL.revokeObjectURL(url);
-            });
-        }
+    /** Escape text before it goes into innerHTML. */
+    function esc(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (c) => (
+            { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+        ));
     }
-});
+
+    const num = (value, digits = 2) => (value === null || value === undefined || value === "")
+        ? "—" : Number(value).toFixed(digits);
+
+    function gradePill(grade, remark) {
+        const failed = remark === "Failed" || Number(grade) >= 5;
+        return `<span class="pill ${failed ? "pill-fail" : "pill-pass"}">${num(grade)}</span>`;
+    }
+
+    // Names are stored as "First Last" (last names can have spaces), so show them as stored.
+    const splitName = (fullName) => String(fullName || "").trim();
+
+    function state(target, message, kind = "") {
+        target.innerHTML = kind
+            ? `<div class="alert alert-${kind}">${esc(message)}</div>`
+            : `<div class="state">${message === "loading" ? '<span class="spinner"></span> Loading…' : esc(message)}</div>`;
+    }
+
+    /** Fill a <select> with the classes that have grades; remembers the choice. */
+    async function classPicker(select, onChange) {
+        const classes = await api("/api/classes");
+        const grades = await api("/api/grades");
+        const withGrades = new Set(grades.map((g) => g.class_id));
+        const list = classes.filter((c) => withGrades.has(c.id));
+        const options = list.length ? list : classes;
+        select.innerHTML = options.map((c) => `<option value="${c.id}">${esc(c.code)} · ${esc(c.name)}</option>`).join("");
+        const saved = localStorage.getItem("classId");
+        if (saved && options.some((c) => String(c.id) === saved)) select.value = saved;
+        select.addEventListener("change", () => {
+            localStorage.setItem("classId", select.value);
+            onChange(Number(select.value));
+        });
+        onChange(Number(select.value));
+        return options;
+    }
+
+    // Phone menu
+    document.addEventListener("click", (event) => {
+        const toggle = event.target.closest("[data-menu-toggle]");
+        const sidebar = document.querySelector(".sidebar");
+        if (toggle && sidebar) {
+            const open = sidebar.classList.toggle("open");
+            toggle.setAttribute("aria-expanded", String(open));
+        } else if (sidebar?.classList.contains("open") && !event.target.closest(".sidebar")) {
+            sidebar.classList.remove("open");
+        }
+    });
+
+    window.App = { api, esc, num, gradePill, splitName, state, classPicker };
+})();
