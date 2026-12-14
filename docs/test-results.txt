@@ -1,3 +1,19 @@
+test_ai_slop_version_fails_nine_of_ten_rules (test_ai_slop.TestSameRulesBothVersions.test_ai_slop_version_fails_nine_of_ten_rules) ... ok
+test_engineered_version_passes_every_rule (test_ai_slop.TestSameRulesBothVersions.test_engineered_version_passes_every_rule) ... ok
+test_api_rejects_bad_input_and_duplicate_user (test_api.TestDatabaseApi.test_api_rejects_bad_input_and_duplicate_user) ... ok
+test_api_requires_instructor_role (test_api.TestDatabaseApi.test_api_requires_instructor_role) ... ok
+test_criteria_page_shows_the_transmutation_table (test_api.TestDatabaseApi.test_criteria_page_shows_the_transmutation_table) ... ok
+test_criteria_weights_must_total_100 (test_api.TestDatabaseApi.test_criteria_weights_must_total_100) ... ok
+test_csv_upload_saves_scores_to_the_chosen_class (test_api.TestDatabaseApi.test_csv_upload_saves_scores_to_the_chosen_class) ... ok
+test_grade_report_exports_as_csv_and_pdf (test_api.TestDatabaseApi.test_grade_report_exports_as_csv_and_pdf) ... ok
+test_new_criteria_recompute_every_grade_in_the_class (test_api.TestDatabaseApi.test_new_criteria_recompute_every_grade_in_the_class) ... ok
+test_pdf_report_errors (test_api.TestDatabaseApi.test_pdf_report_errors) ... ok
+test_register_and_database_login_work (test_api.TestDatabaseApi.test_register_and_database_login_work) ... ok
+test_seed_has_required_users_and_records (test_api.TestDatabaseApi.test_seed_has_required_users_and_records) ... ok
+test_upload_lists_duplicate_ids_with_the_skipped_rows (test_api.TestDatabaseApi.test_upload_lists_duplicate_ids_with_the_skipped_rows) ... ok
+test_upload_rejects_a_non_csv_file (test_api.TestDatabaseApi.test_upload_rejects_a_non_csv_file) ... ok
+test_upload_to_unknown_class_is_rejected (test_api.TestDatabaseApi.test_upload_to_unknown_class_is_rejected) ... ok
+test_user_crud_and_api_status_codes (test_api.TestDatabaseApi.test_user_crud_and_api_status_codes) ... ok
 test_empty_class (test_grades.TestClassStatistics.test_empty_class) ... ok
 test_statistics (test_grades.TestClassStatistics.test_statistics) ... ok
 test_custom_weights_change_the_result (test_grades.TestFormulas.test_custom_weights_change_the_result) ... ok
@@ -46,8 +62,34 @@ test_good_row_passes_and_scores_become_numbers (test_pipeline.TestValidateStage.
 test_invalid_score_error (test_pipeline.TestValidateStage.test_invalid_score_error) ... ok
 test_missing_field_error (test_pipeline.TestValidateStage.test_missing_field_error) ... ok
 test_raises_on_wrong_input_type (test_pipeline.TestValidateStage.test_raises_on_wrong_input_type) ... ok
+test_generate_chart_api_failure (test_services.TestChartService.test_generate_chart_api_failure) ... ok
+test_generate_chart_http_error (test_services.TestChartService.test_generate_chart_http_error) ... ok
+test_generate_chart_success (test_services.TestChartService.test_generate_chart_success) ... ok
+test_generate_chart_uses_cache (test_services.TestChartService.test_generate_chart_uses_cache) ... ok
+test_invalid_chart_data (test_services.TestChartService.test_invalid_chart_data) ... ok
+test_instructor_cannot_access_student_grade_portal (test_web_auth.TestWebAuthentication.test_instructor_cannot_access_student_grade_portal) ... ok
+test_instructor_menu_has_no_project_pages_or_demo_notice (test_web_auth.TestWebAuthentication.test_instructor_menu_has_no_project_pages_or_demo_notice) ... /tmp/venv/lib/python3.13/site-packages/jinja2/nodes.py:143: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f6508f25d50>
+  setattr(self, attr, attributes.pop(attr, None))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/tmp/venv/lib/python3.13/site-packages/jinja2/nodes.py:143: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f6508f24e50>
+  setattr(self, attr, attributes.pop(attr, None))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/tmp/venv/lib/python3.13/site-packages/jinja2/nodes.py:143: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f650ca73970>
+  setattr(self, attr, attributes.pop(attr, None))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_instructor_sign_in_redirects_to_existing_dashboard (test_web_auth.TestWebAuthentication.test_instructor_sign_in_redirects_to_existing_dashboard) ... ok
+test_invalid_student_credentials_are_rejected (test_web_auth.TestWebAuthentication.test_invalid_student_credentials_are_rejected) ... ok
+test_non_ascii_csrf_input_is_rejected (test_web_auth.TestWebAuthentication.test_non_ascii_csrf_input_is_rejected) ... ok
+test_old_shared_password_fallback_is_gone (test_web_auth.TestWebAuthentication.test_old_shared_password_fallback_is_gone) ... ok
+test_post_requires_csrf_token (test_web_auth.TestWebAuthentication.test_post_requires_csrf_token) ... ok
+test_project_pages_open_without_sign_in (test_web_auth.TestWebAuthentication.test_project_pages_open_without_sign_in) ... ok
+test_sign_out_clears_the_authenticated_session (test_web_auth.TestWebAuthentication.test_sign_out_clears_the_authenticated_session) ... ok
+test_student_sees_only_their_own_computed_grades (test_web_auth.TestWebAuthentication.test_student_sees_only_their_own_computed_grades) ... ok
+test_unauthenticated_access_redirects_to_login (test_web_auth.TestWebAuthentication.test_unauthenticated_access_redirects_to_login) ... ok
+test_upload_template_downloads_with_the_required_columns (test_web_auth.TestWebAuthentication.test_upload_template_downloads_with_the_required_columns) ... ok
 
 ----------------------------------------------------------------------
-Ran 48 tests in 0.630s
+Ran 81 tests in 2.486s
 
 OK

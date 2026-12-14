@@ -165,21 +165,12 @@ The frontend uses **HTML templates, CSS, and JavaScript**. Some displayed values
 
 ### Sign-in and Role Access
 
-The application has a demo sign-in page at `/login`. Student accounts are drawn from valid, unique student IDs in `data/raw/scores.csv`; students share the password configured with `STUDENT_PASSWORD`. Instructors use `INSTRUCTOR_USERNAME` and `INSTRUCTOR_PASSWORD`. After sign-in, students can view only their own computed grades, while instructors are directed to the existing dashboard and can access the instructor pages.
+Every account is a row in the `users` table with its own hashed password. Students sign in with their student ID
+(for example `2022-0001`); instructors sign in with their username (for example `instructor01`). Students see only
+their own grades. The Architecture page (`/architecture`) and the AI slop comparison (`/compare`) are public and
+linked from the sign-in page.
 
 Set `SECRET_KEY` to a long, random value before deployment. Set `SESSION_COOKIE_SECURE=true` when serving the site over HTTPS. For local development, the app generates an ephemeral session key if `SECRET_KEY` is not set.
-
-Example PowerShell setup for a local session:
-
-```powershell
-$env:SECRET_KEY = "replace-with-a-long-random-value"
-$env:STUDENT_PASSWORD = "set-a-demo-student-password"
-$env:INSTRUCTOR_USERNAME = "instructor"
-$env:INSTRUCTOR_PASSWORD = "set-a-demo-instructor-password"
-python server.py
-```
-
-This is a demo account setup, not an individual-password account system: all student IDs use the same `STUDENT_PASSWORD`. Use a persistent account store and per-user password hashes before using this for private or production grade access.
 
 ---
 
@@ -244,17 +235,19 @@ DBeaver, or another PostgreSQL client.
 
 Local seed command:
 
-```powershell
+```bat
 python -m scripts.seed
 ```
 
-The seed creates 25 fake instructors, 25 fake students, 25 classes, 25 grading
-criteria rows, 25 scores rows, and 25 grade rows.
+The seed creates 25 fake instructors, 25 fake students (names and scores from the 25 clean rows of
+`data/raw/scores.csv`), 25 classes, 25 grading criteria rows, 25 score rows, 25 grade rows, 25 computed grades
+and 20 pipeline run rows (4 runs × 5 stages). It runs on every start and only adds what is missing.
+`python -m scripts.seed --reset` (or `SEED_RESET=true` on Render for one deploy) wipes the tables and seeds again.
 
 | Role | Username | Password |
 |---|---|---|
-| Instructor | `instructor01` | `demo1234` |
-| Student | `student01` | `demo1234` |
+| Instructor | `instructor01` to `instructor25` | `demo1234` |
+| Student | `2022-0001`, `2022-0003`, … (student ID) | `demo1234` |
 
 ## 13. Testing
 
@@ -358,4 +351,4 @@ The repository is organized into folders for the frontend, processing pipeline, 
 |------|-----------------|------|
 | Nathalie Kate L. Torio | [@k8trio](https://github.com/k8trio) | Backend: Flask app, database, REST API, deployment |
 | Kate Diane G. Inoue | [@nabi-hermione](https://github.com/nabi-hermione) | Processing pipeline and grade computation |
-| Raphael Russel T. Rico | [@russelraphael3-design](https://github.com/russelraphael3-design) | Frontend: pages, statistics, external API |
+| Raphael Russel T. Rico | [@russelraphael3-design](https://github.com/russelraphael3-design) | Frontend: pages, statistics, external API |

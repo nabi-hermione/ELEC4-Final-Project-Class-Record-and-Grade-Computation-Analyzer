@@ -1,457 +1,133 @@
 {% extends "base.html" %}
-
-{% block title %}CSV Score Upload{% endblock %}
-
+{% from "_icons.html" import icon %}
+{% block title %}CSV Upload{% endblock %}
 {% block content %}
-<div class="container-fluid py-4">
-
-    <!-- PAGE HEADER -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">CSV Score Upload</h2>
-            <p class="text-muted mb-0">
-                Import student scores using a properly formatted CSV file.
-            </p>
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Import scores</span>
+        <h1>CSV Upload</h1>
+        <p class="lead">The file is sent to the server and goes through the full pipeline. Bad rows are rejected with a reason.</p>
+    </div>
+</div>
+<div id="message" aria-live="polite"></div>
+<section class="grid-main">
+    <form class="card" id="form">
+        <div class="card-head"><div><h3>Choose a file</h3><small>.csv only, up to 2 MB</small></div></div>
+        <label class="dropzone" id="drop" for="file">
+            {{ icon('upload', 28) }}
+            <b id="file-name">Drop a CSV here or click to choose</b>
+            <span class="hint">Use the template on the right</span>
+        </label>
+        <input class="visually-hidden" type="file" id="file" name="file" accept=".csv,text/csv">
+        <div class="field" style="margin-top:14px">
+            <label for="class-select">Save the scores to</label>
+            <select id="class-select" class="input"><option value="">Nowhere, only run the pipeline</option></select>
+            <span class="hint">The class's Class Record, Grades and Statistics update right away. A new student ID gets a student account (password <code>demo1234</code>).</span>
         </div>
-        <span class="badge bg-warning text-dark px-3 py-2">
-            DEMONSTRATION ONLY
-        </span>
-    </div>
-
-    <div class="alert alert-info border-0">
-        <i class="bi bi-info-circle me-2"></i>
-        This is a frontend demonstration. Uploaded data is previewed in your
-        browser only and is not saved to the database.
-    </div>
-
-    <!-- INSTRUCTIONS -->
-    <div class="content-card mb-4">
-        <h5 class="fw-bold mb-3">
-            <i class="bi bi-file-earmark-spreadsheet me-2"></i>
-            Before You Upload
-        </h5>
-
-        <p class="text-muted">
-            Prepare a CSV file containing the required student information
-            and score columns.
-        </p>
-
-        <div class="table-responsive">
-            <table class="table table-bordered align-middle mb-3">
-                <thead class="table-light">
-                    <tr>
-                        <th>student_id</th>
-                        <th>student_name</th>
-                        <th>quiz</th>
-                        <th>assignment</th>
-                        <th>exam</th>
-                    </tr>
-                </thead>
+        <div class="toolbar" style="margin-top:16px"><button class="btn btn-primary" id="send" type="submit" disabled>{{ icon('play', 16) }} Upload and run pipeline</button></div>
+    </form>
+    <div class="card">
+        <div class="card-head">
+            <div><h3>How to prepare your file</h3><small>One row per student. Scores are from 0 to 100.</small></div>
+            <a class="btn btn-sm" style="white-space:nowrap" href="{{ url_for('upload_sample') }}" download>{{ icon('download', 15) }} Download template</a>
+        </div>
+        <ol class="howto">
+            <li>Download the template and open it in Excel or Google Sheets.</li>
+            <li>Keep the first row (the column names) as it is. Fill in one student per row.</li>
+            <li>Save it as <b>CSV (Comma delimited)</b>, then upload it here.</li>
+        </ol>
+        <div class="table-wrap">
+            <table class="table colguide">
+                <thead><tr><th>Column</th><th>What to put</th><th>Example</th></tr></thead>
                 <tbody>
-                    <tr>
-                        <td>2026-001</td>
-                        <td>Maria Santos</td>
-                        <td>90</td>
-                        <td>88</td>
-                        <td>92</td>
-                    </tr>
-                    <tr>
-                        <td>2026-002</td>
-                        <td>Juan Dela Cruz</td>
-                        <td>85</td>
-                        <td>90</td>
-                        <td>87</td>
-                    </tr>
+                    <tr><td><code>student_id</code></td><td>Student number. Each must be unique.</td><td>2022-0001</td></tr>
+                    <tr><td><code>last_name</code><br><code>first_name</code></td><td>Student's name</td><td>Dela Cruz<br>Juan</td></tr>
+                    <tr><td><code>section</code></td><td>Course and section</td><td>BSCPE-4A</td></tr>
+                    <tr><td><code>mid_quizzes</code></td><td>Midterm quiz scores. For several quizzes, separate them with a semicolon. The system takes the average.</td><td>78;75;85<br><small>average 79.33</small></td></tr>
+                    <tr><td><code>mid_exam</code></td><td>Midterm exam score</td><td>80</td></tr>
+                    <tr><td><code>mid_project</code></td><td>Midterm project score</td><td>81</td></tr>
+                    <tr><td><code>fin_quizzes</code></td><td>Final term quiz scores, same as midterm</td><td>76;75;75</td></tr>
+                    <tr><td><code>fin_exam</code></td><td>Final exam score</td><td>74</td></tr>
+                    <tr><td><code>fin_project</code></td><td>Final project score</td><td>80</td></tr>
                 </tbody>
             </table>
         </div>
-
-        <small class="text-muted">
-            Required columns: student_id, student_name, quiz, assignment, exam.
-            Scores must be numeric values from 0 to 100.
-        </small>
+        <p class="hint" style="margin:12px 0 0">A row is skipped, with the reason shown after upload, if a field is blank, a score is not a number, or outside 0 to 100. If a student ID appears twice, only the first row is kept.</p>
     </div>
-
-    <!-- UPLOAD SECTION -->
-    <div class="content-card mb-4">
-        <h5 class="fw-bold mb-3">Select CSV File</h5>
-
-        <div class="border border-2 border-dashed rounded-3 p-4 text-center">
-            <i class="bi bi-cloud-arrow-up display-4 text-primary"></i>
-
-            <h6 class="fw-bold mt-3">Choose a CSV file to upload</h6>
-
-            <p class="text-muted small">
-                Supported format: .csv
-            </p>
-
-            <input
-                type="file"
-                id="csvFile"
-                class="form-control mt-3"
-                accept=".csv,text/csv"
-            >
-
-            <div id="fileInformation" class="small text-muted mt-3">
-                No file selected.
-            </div>
-        </div>
-
-        <div class="d-flex flex-wrap gap-2 mt-3">
-            <button class="btn btn-primary" id="previewButton" disabled>
-                <i class="bi bi-eye me-1"></i> Preview CSV
-            </button>
-
-            <button class="btn btn-outline-secondary" id="clearButton">
-                <i class="bi bi-x-circle me-1"></i> Clear
-            </button>
-        </div>
+</section>
+<section id="result" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+    <div class="kpis">
+        <div class="kpi"><span>Rows read</span><b id="r-in">—</b><small id="r-file">&nbsp;</small></div>
+        <div class="kpi"><span>Graded</span><b id="r-out">—</b><small>after Validate and Clean</small></div>
+        <div class="kpi"><span>Skipped</span><b id="r-bad">—</b><small>see the list below</small></div>
+        <div class="kpi"><span>Class average</span><b id="r-avg">—</b><small id="r-pass">&nbsp;</small></div>
     </div>
-
-    <!-- ERROR MESSAGE -->
-    <div id="uploadError" class="alert alert-danger d-none" role="alert"></div>
-
-    <!-- PREVIEW SECTION -->
-    <div class="content-card mb-4 d-none" id="previewSection">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h5 class="fw-bold mb-1">CSV Data Preview</h5>
-                <small class="text-muted" id="previewSummary"></small>
-            </div>
-
-            <span class="badge bg-info text-dark">LOCAL PREVIEW</span>
-        </div>
-
-        <div class="table-responsive">
-            <table class="table table-hover table-bordered align-middle">
-                <thead class="table-light" id="previewHead"></thead>
-                <tbody id="previewBody"></tbody>
-            </table>
-        </div>
-
-        <div id="validationMessage" class="mt-3"></div>
-
-        <button class="btn btn-success mt-3" id="simulateButton" disabled>
-            <i class="bi bi-check-circle me-1"></i>
-            Simulate Import
-        </button>
+    <div class="grid-main">
+        <div class="card"><div class="card-head"><div><h3>Computed grades</h3><small>Saved to the database</small></div></div>
+            <div class="table-wrap"><table class="table stack"><thead><tr><th>Student</th><th class="num">Midterm %</th><th class="num">Final term %</th><th class="num">Final %</th><th>Grade</th></tr></thead><tbody id="r-rows"></tbody></table></div></div>
+        <div class="card"><div class="card-head"><div><h3>Skipped rows</h3><small>Row = line number in your file. Fix these and upload again.</small></div></div><div id="r-rejected"></div></div>
     </div>
-
-    <!-- EMPTY STATE -->
-    <div class="content-card text-center py-5" id="emptyState">
-        <i class="bi bi-file-earmark-arrow-up display-4 text-muted"></i>
-        <h6 class="fw-bold mt-3">No CSV Preview Yet</h6>
-        <p class="text-muted mb-0">
-            Select a CSV file and click Preview CSV to inspect its contents.
-        </p>
-    </div>
-
-    <!-- RESULT MESSAGE -->
-    <div id="importResult" class="alert alert-success d-none mt-4" role="status"></div>
-
-</div>
-
+</section>
+{% endblock %}
+{% block scripts %}
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-    const fileInput = document.getElementById("csvFile");
-    const previewButton = document.getElementById("previewButton");
-    const clearButton = document.getElementById("clearButton");
-    const fileInformation = document.getElementById("fileInformation");
-    const uploadError = document.getElementById("uploadError");
-    const previewSection = document.getElementById("previewSection");
-    const emptyState = document.getElementById("emptyState");
-    const previewHead = document.getElementById("previewHead");
-    const previewBody = document.getElementById("previewBody");
-    const previewSummary = document.getElementById("previewSummary");
-    const validationMessage = document.getElementById("validationMessage");
-    const simulateButton = document.getElementById("simulateButton");
-    const importResult = document.getElementById("importResult");
+(() => {
+    const { api, esc, num, gradePill } = window.App;
+    const $ = (id) => document.getElementById(id);
+    let file = null;
 
-    const requiredColumns = [
-        "student_id",
-        "student_name",
-        "quiz",
-        "assignment",
-        "exam"
-    ];
+    api("/api/classes").then((classes) => {
+        const select = $("class-select");
+        select.insertAdjacentHTML("beforeend", classes.map((c) => `<option value="${c.id}">${esc(c.code)} · ${esc(c.name)}</option>`).join(""));
+        const saved = localStorage.getItem("classId");
+        if (saved && classes.some((c) => String(c.id) === saved)) select.value = saved;
+    }).catch(() => {});
 
-    let validRows = 0;
-    let currentFile = null;
-
-    function showError(message) {
-        uploadError.textContent = message;
-        uploadError.classList.remove("d-none");
+    function pick(chosen) {
+        file = chosen || null;
+        $("file-name").textContent = file ? file.name : "Drop a CSV here or click to choose";
+        $("send").disabled = !file;
     }
+    $("file").addEventListener("change", () => pick($("file").files[0]));
+    ["dragover", "dragenter"].forEach((t) => $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.add("drag"); }));
+    ["dragleave", "drop"].forEach((t) => $("drop").addEventListener(t, () => $("drop").classList.remove("drag")));
+    $("drop").addEventListener("drop", (e) => { e.preventDefault(); pick(e.dataTransfer.files[0]); });
 
-    function clearMessages() {
-        uploadError.classList.add("d-none");
-        importResult.classList.add("d-none");
-    }
-
-    function parseCSV(text) {
-        const rows = [];
-        let row = [];
-        let cell = "";
-        let insideQuotes = false;
-
-        for (let i = 0; i < text.length; i++) {
-            const char = text[i];
-            const next = text[i + 1];
-
-            if (char === '"') {
-                if (insideQuotes && next === '"') {
-                    cell += '"';
-                    i++;
-                } else {
-                    insideQuotes = !insideQuotes;
-                }
-            } else if (char === "," && !insideQuotes) {
-                row.push(cell.trim());
-                cell = "";
-            } else if ((char === "\n" || char === "\r") && !insideQuotes) {
-                if (char === "\r" && next === "\n") i++;
-                row.push(cell.trim());
-
-                if (row.some(value => value !== "")) {
-                    rows.push(row);
-                }
-
-                row = [];
-                cell = "";
-            } else {
-                cell += char;
-            }
+    $("form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith(".csv")) {
+            return ($("message").innerHTML = `<div class="alert alert-error">Only .csv files are accepted.</div>`);
         }
-
-        if (insideQuotes) {
-            throw new Error("The CSV file contains an unclosed quotation mark.");
-        }
-
-        if (cell.length || row.length) {
-            row.push(cell.trim());
-
-            if (row.some(value => value !== "")) {
-                rows.push(row);
-            }
-        }
-
-        return rows;
-    }
-
-    function validateRows(headers, records) {
-        const errors = [];
-        const indexes = {};
-
-        requiredColumns.forEach(column => {
-            indexes[column] = headers.indexOf(column);
-        });
-
-        if (requiredColumns.some(column => indexes[column] === -1)) {
-            errors.push("Missing one or more required columns.");
-            return { errors, validCount: 0 };
-        }
-
-        let validCount = 0;
-
-        records.forEach((record, index) => {
-            const lineNumber = index + 2;
-            let valid = true;
-
-            requiredColumns.forEach(column => {
-                const value = record[indexes[column]];
-
-                if (!value) {
-                    errors.push(`Row ${lineNumber}: ${column} is required.`);
-                    valid = false;
-                }
-            });
-
-            ["quiz", "assignment", "exam"].forEach(column => {
-                const value = record[indexes[column]];
-                const score = Number(value);
-
-                if (
-                    value === "" ||
-                    !Number.isFinite(score) ||
-                    score < 0 ||
-                    score > 100
-                ) {
-                    errors.push(
-                        `Row ${lineNumber}: ${column} must be between 0 and 100.`
-                    );
-                    valid = false;
-                }
-            });
-
-            if (valid) validCount++;
-        });
-
-        return { errors, validCount };
-    }
-
-    fileInput.addEventListener("change", function () {
-        clearMessages();
-        previewSection.classList.add("d-none");
-        emptyState.classList.remove("d-none");
-        previewButton.disabled = true;
-        simulateButton.disabled = true;
-        currentFile = fileInput.files[0] || null;
-
-        if (!currentFile) {
-            fileInformation.textContent = "No file selected.";
-            return;
-        }
-
-        if (!currentFile.name.toLowerCase().endsWith(".csv")) {
-            showError("Please select a CSV file.");
-            fileInput.value = "";
-            currentFile = null;
-            fileInformation.textContent = "No file selected.";
-            return;
-        }
-
-        if (currentFile.size > 2 * 1024 * 1024) {
-            showError("File is too large. Maximum allowed size is 2 MB.");
-            fileInput.value = "";
-            currentFile = null;
-            fileInformation.textContent = "No file selected.";
-            return;
-        }
-
-        fileInformation.textContent =
-            `${currentFile.name} (${(currentFile.size / 1024).toFixed(1)} KB)`;
-
-        previewButton.disabled = false;
+        const body = new FormData();
+        body.append("file", file);
+        body.append("class_id", $("class-select").value);
+        $("send").disabled = true;
+        $("message").innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Uploading and running the pipeline…</div>`;
+        try {
+            const run = await api("/api/pipeline/upload", { method: "POST", body });
+            const acquire = run.stages.find((s) => s.stage === "Acquire") || {};
+            $("r-in").textContent = acquire.records_out ?? "—";
+            $("r-file").textContent = run.filename;
+            $("r-out").textContent = run.results.length;
+            $("r-bad").textContent = run.rejected_rows.length;
+            $("r-avg").innerHTML = run.statistics.average !== undefined ? `${num(run.statistics.average, 1)}<i>%</i>` : "—";
+            $("r-pass").textContent = run.statistics.pass_rate !== undefined ? `${num(run.statistics.pass_rate, 0)}% pass rate` : "";
+            $("r-rows").innerHTML = run.results.map((r) => `<tr><td><b>${esc(r.last_name)}, ${esc(r.first_name)}</b><small>${esc(r.student_id)} · ${esc(r.section)}</small></td>
+                <td class="num" data-label="Midterm %">${num(r.midterm_percentage)}</td><td class="num" data-label="Final term %">${num(r.final_term_percentage)}</td>
+                <td class="num strong" data-label="Final %">${num(r.final_percentage)}</td><td data-label="Grade">${gradePill(r.grade, r.remark)}</td></tr>`).join("");
+            $("r-rejected").innerHTML = run.rejected_rows.length
+                ? `<table class="table"><thead><tr><th>Row</th><th>Student ID</th><th>Reason</th></tr></thead><tbody>${run.rejected_rows.map((r) => `<tr><td>${esc(r.row)}</td><td style="white-space:nowrap">${esc(r.student_id || "(blank)")}</td><td>${esc(r.reason)}</td></tr>`).join("")}</tbody></table>`
+                : `<div class="state">Every row passed validation.</div>`;
+            $("result").classList.remove("hidden");
+            const saved = run.imported
+                ? ` Saved to ${esc($("class-select").selectedOptions[0].textContent)}: ${run.imported.added} added, ${run.imported.updated} updated, ${run.imported.accounts_created} new student accounts.`
+                : "";
+            $("message").innerHTML = `<div class="alert alert-success">Pipeline run #${run.run_id} finished.${saved}</div>`;
+        } catch (error) {
+            $("message").innerHTML = `<div class="alert alert-error">${esc(error.message)}</div>`;
+        } finally { $("send").disabled = !file; }
     });
-
-    previewButton.addEventListener("click", function () {
-        if (!currentFile) return;
-
-        clearMessages();
-        previewButton.disabled = true;
-
-        const reader = new FileReader();
-
-        reader.onload = function () {
-            try {
-                const rows = parseCSV(reader.result);
-
-                if (rows.length < 2) {
-                    throw new Error("The CSV file has no student records.");
-                }
-
-                const headers = rows[0].map(header =>
-                    header.replace(/^\uFEFF/, "").trim().toLowerCase()
-                );
-
-                const records = rows.slice(1);
-
-                const validation = validateRows(headers, records);
-                validRows = validation.validCount;
-
-                previewHead.replaceChildren();
-                previewBody.replaceChildren();
-
-                const headerRow = document.createElement("tr");
-
-                headers.forEach(header => {
-                    const th = document.createElement("th");
-                    th.textContent = header;
-                    headerRow.appendChild(th);
-                });
-
-                previewHead.appendChild(headerRow);
-
-                records.slice(0, 20).forEach(record => {
-                    const tr = document.createElement("tr");
-
-                    headers.forEach((header, index) => {
-                        const td = document.createElement("td");
-                        td.textContent = record[index] || "";
-                        tr.appendChild(td);
-                    });
-
-                    previewBody.appendChild(tr);
-                });
-
-                previewSummary.textContent =
-                    `${records.length} record(s) found. Showing up to 20 rows.`;
-
-                validationMessage.replaceChildren();
-
-                if (validation.errors.length) {
-                    const alert = document.createElement("div");
-                    alert.className = "alert alert-warning";
-                    alert.textContent =
-                        `${validation.errors.length} validation issue(s) found. ` +
-                        `Valid records: ${validRows} of ${records.length}.`;
-                    validationMessage.appendChild(alert);
-
-                    const details = document.createElement("ul");
-                    details.className = "small text-danger";
-
-                    validation.errors.slice(0, 10).forEach(error => {
-                        const item = document.createElement("li");
-                        item.textContent = error;
-                        details.appendChild(item);
-                    });
-
-                    validationMessage.appendChild(details);
-                } else {
-                    const alert = document.createElement("div");
-                    alert.className = "alert alert-success";
-                    alert.textContent =
-                        `All ${validRows} records passed the basic validation.`;
-                    validationMessage.appendChild(alert);
-                }
-
-                simulateButton.disabled =
-                    validRows === 0 || validation.errors.length > 0;
-
-                previewSection.classList.remove("d-none");
-                emptyState.classList.add("d-none");
-
-            } catch (error) {
-                showError(error.message || "Unable to read the CSV file.");
-            } finally {
-                previewButton.disabled = false;
-            }
-        };
-
-        reader.onerror = function () {
-            showError("Unable to read the selected file.");
-            previewButton.disabled = false;
-        };
-
-        reader.readAsText(currentFile);
-    });
-
-    simulateButton.addEventListener("click", function () {
-        importResult.textContent =
-            `${validRows} record(s) passed the demonstration validation. ` +
-            "No records were saved. Database import will be connected when the backend API is available.";
-
-        importResult.classList.remove("d-none");
-    });
-
-    clearButton.addEventListener("click", function () {
-        fileInput.value = "";
-        currentFile = null;
-        validRows = 0;
-
-        fileInformation.textContent = "No file selected.";
-        previewButton.disabled = true;
-        simulateButton.disabled = true;
-
-        previewSection.classList.add("d-none");
-        emptyState.classList.remove("d-none");
-
-        previewHead.replaceChildren();
-        previewBody.replaceChildren();
-        validationMessage.replaceChildren();
-
-        clearMessages();
-    });
-});
+})();
 </script>
 {% endblock %}

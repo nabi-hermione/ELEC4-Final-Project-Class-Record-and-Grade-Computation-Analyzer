@@ -1,0 +1,23 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+    <title>{% block title %}{% endblock %} · Class Record Analyzer</title>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-top">
+    <a class="brand" href="{{ url_for('login') }}"><span class="logo">{{ icon('cap') }}</span><span><b>Class Record</b><small>Grade Computation Analyzer</small></span></a>
+    <nav aria-label="Project pages">
+        <a href="{{ url_for('architecture') }}" {% if request.endpoint == 'architecture' %}aria-current="page"{% endif %}>Architecture</a>
+        <a href="{{ url_for('ai_slop') }}" {% if request.endpoint == 'ai_slop' %}aria-current="page"{% endif %}>AI comparison</a>
+        <a href="{{ url_for('login') }}" class="btn-primary">Sign in</a>
+    </nav>
+</header>
+<main class="doc" id="main">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-foot">ELEC 4 Final Project · CS-01 Class Record and Grade Computation Analyzer · <a href="{{ live_url }}">{{ live_url.replace('https://', '') }}</a></footer>
+</body>
+</html>

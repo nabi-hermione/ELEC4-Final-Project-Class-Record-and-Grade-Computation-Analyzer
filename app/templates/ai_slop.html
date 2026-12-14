@@ -1,304 +1,101 @@
-{% extends "base.html" %}
-
-{% block title %}AI Slop Comparison{% endblock %}
-
+{% extends "public_base.html" %}
+{% block title %}AI slop comparison{% endblock %}
 {% block content %}
-<div class="container-fluid py-4">
-
-    <div class="mb-4">
-        <h2 class="fw-bold mb-1">AI Slop Comparison</h2>
-        <p class="text-muted mb-0">
-            Comparing quickly generated frontend examples with a reviewed,
-            structured, and maintainable implementation.
-        </p>
-    </div>
-
-    <!-- INTRODUCTION -->
-    <div class="content-card mb-4">
-        <div class="d-flex gap-3 align-items-start">
-            <i class="bi bi-lightbulb fs-2 text-warning"></i>
-            <div>
-                <h5 class="fw-bold">Why Code Quality Matters</h5>
-                <p class="text-muted mb-0">
-                    AI-generated code can help speed up development, but it
-                    should be reviewed, tested, and improved before use.
-                    This activity compares the original AI Slop examples
-                    with the project's improved frontend implementation.
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <!-- CODE EXAMPLE -->
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-lg-6">
-            <div class="content-card h-100">
-                <h5 class="fw-bold">Basic Implementation</h5>
-                <p class="text-muted small">
-                    Illustrative example with limited validation and error handling.
-                </p>
-                <pre class="bg-light border rounded-3 p-3 small"><code>def calc(a, b):
-    return a / b
-
-x = input("Enter score: ")
-y = input("Enter total: ")
-
-print(calc(float(x), float(y)))</code></pre>
-                <ul class="text-muted small mb-0">
-                    <li>Unclear names.</li>
-                    <li>No input validation.</li>
-                    <li>No division-by-zero handling.</li>
-                    <li>No documented expected behavior.</li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="col-12 col-lg-6">
-            <div class="content-card h-100">
-                <h5 class="fw-bold">Improved Implementation</h5>
-                <p class="text-muted small">
-                    Illustrative example with descriptive names and validation.
-                </p>
-                <pre class="bg-light border rounded-3 p-3 small"><code>def calculate_percentage(score, total):
-    """Calculate a score as a percentage."""
-    if total <= 0:
-        raise ValueError("Total must be greater than zero.")
-
-    if score < 0 or score > total:
-        raise ValueError("Score is outside the valid range.")
-
-    return (score / total) * 100</code></pre>
-                <ul class="text-muted small mb-0">
-                    <li>Descriptive names.</li>
-                    <li>Includes a docstring.</li>
-                    <li>Validates input values.</li>
-                    <li>Raises meaningful errors.</li>
-                </ul>
-            </div>
-        </div>
-    </div>
-
-    <!-- 10 CRITERIA -->
-    <div class="content-card mb-4">
-        <h5 class="fw-bold mb-1">10-Criteria Code Quality Comparison</h5>
-        <p class="text-muted small">
-            Based on inspection of the original AI Slop examples and the
-            improved project frontend. Items requiring further verification
-            are identified honestly.
-        </p>
-
-        <div class="table-responsive">
-            <table class="table table-hover table-bordered align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>Criteria</th>
-                        <th>AI Slop Version</th>
-                        <th>Improved Version</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>1. Code Structure</strong></td>
-                        <td>Standalone HTML with inline JavaScript.</td>
-                        <td>Shared Flask templates, separate CSS, and shared JavaScript.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>2. Readability</strong></td>
-                        <td>Basic implementation with some inline logic.</td>
-                        <td>Descriptive function names and organized sections.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>3. Validation</strong></td>
-                        <td>Checks file extension and required CSV headers.</td>
-                        <td>Checks file size, required fields, and score values from 0 to 100.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>4. Error Handling</strong></td>
-                        <td>Uses browser alerts and a try/catch block.</td>
-                        <td>Uses visible error messages and handles file-reading errors.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>5. Security</strong></td>
-                        <td>Uses textContent for preview cell values.</td>
-                        <td>Uses textContent and DOM element creation for preview output. Backend validation is still needed.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>6. Accessibility</strong></td>
-                        <td>Requires a complete accessibility audit.</td>
-                        <td>Uses structured page templates and interface labels; a complete accessibility audit is still needed.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>7. Responsiveness</strong></td>
-                        <td>Has desktop and mobile screenshot examples.</td>
-                        <td>Uses shared responsive CSS with 768px and 480px breakpoints.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>8. Performance</strong></td>
-                        <td>Displays all parsed CSV records in the preview.</td>
-                        <td>Limits the CSV preview to 20 rows.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>9. Testing</strong></td>
-                        <td>No separate automated UI test suite has been established.</td>
-                        <td>Project includes automated grade, pipeline, and service tests. Separate frontend UI test coverage has not been established.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>10. Documentation</strong></td>
-                        <td>Contains basic inline comments.</td>
-                        <td>Uses shared project documentation, README, and architecture documentation.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- ACTUAL CSV COMPARISON -->
-    <div class="content-card mb-4">
-        <h5 class="fw-bold mb-2">CSV Upload: Actual Implementation Findings</h5>
-        <p class="text-muted">
-            The original AI Slop CSV upload can preview records, but its
-            parser uses simple comma splitting. The improved upload page
-            uses a custom parser that handles quoted fields and commas.
-        </p>
-
-        <div class="table-responsive">
-            <table class="table table-bordered align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>Feature</th>
-                        <th>AI Slop</th>
-                        <th>Improved</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>File size limit</td>
-                        <td>Not implemented</td>
-                        <td>2 MB maximum</td>
-                    </tr>
-                    <tr>
-                        <td>Required columns</td>
-                        <td>Checks five required headers</td>
-                        <td>Checks required columns and reports missing ones</td>
-                    </tr>
-                    <tr>
-                        <td>Score range</td>
-                        <td>No numeric range validation</td>
-                        <td>Validates scores from 0 to 100</td>
-                    </tr>
-                    <tr>
-                        <td>CSV parsing</td>
-                        <td>Simple comma splitting</td>
-                        <td>Supports quoted fields and escaped quotation marks</td>
-                    </tr>
-                    <tr>
-                        <td>Preview</td>
-                        <td>Displays parsed records</td>
-                        <td>Displays up to 20 rows</td>
-                    </tr>
-                    <tr>
-                        <td>Database import</td>
-                        <td>Placeholder only</td>
-                        <td>Demonstration only; no records are saved yet</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- SCREENSHOTS -->
-    <div class="content-card mb-4">
-        <h5 class="fw-bold mb-1">Original AI Slop Screenshots</h5>
-        <p class="text-muted small">
-            Original desktop and mobile screenshots preserved from the
-            AI Slop activity. These are the original examples, not the
-            improved-version screenshots.
-        </p>
-
-        <h6 class="fw-bold mt-3">Dashboard</h6>
-        <div class="row g-3">
-            <div class="col-12">
-                <p class="small text-muted mb-1">Desktop</p>
-                <img
-                    src="{{ url_for('static', filename='images/ai-slop/ai-slop_screenshots_dashboard-desktop.png') }}"
-                    class="img-fluid border rounded"
-                    alt="Original AI Slop dashboard desktop screenshot">
-            </div>
-
-            {% for filename in [
-                'ai-slop_screenshots_dashboard-mobile1.png',
-                'ai-slop_screenshots_dashboard-mobile2.png',
-                'ai-slop_screenshots_dashboard-mobile3.png',
-                'ai-slop_screenshots_dashboard-mobile4.png'
-            ] %}
-            <div class="col-6 col-md-3">
-                <img
-                    src="{{ url_for('static', filename='images/ai-slop/' ~ filename) }}"
-                    class="img-fluid border rounded"
-                    alt="Original AI Slop dashboard mobile screenshot">
-            </div>
-            {% endfor %}
-        </div>
-
-        <h6 class="fw-bold mt-4">CSV Upload</h6>
-        <div class="row g-3">
-            <div class="col-12">
-                <p class="small text-muted mb-1">Desktop</p>
-                <img
-                    src="{{ url_for('static', filename='images/ai-slop/ai-slop_screenshots_csv-upload-desktop.png') }}"
-                    class="img-fluid border rounded"
-                    alt="Original AI Slop CSV upload desktop screenshot">
-            </div>
-
-            {% for filename in [
-                'ai-slop_screenshots_csv-upload-mobile1.png',
-                'ai-slop_screenshots_csv-upload-mobile2.png',
-                'ai-slop_screenshots_csv-upload-mobile3.png'
-            ] %}
-            <div class="col-6 col-md-4">
-                <img
-                    src="{{ url_for('static', filename='images/ai-slop/' ~ filename) }}"
-                    class="img-fluid border rounded"
-                    alt="Original AI Slop CSV upload mobile screenshot">
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-
-    <!-- TESTING EVIDENCE -->
-    <div class="content-card mb-4">
-        <h5 class="fw-bold mb-2">Testing Evidence and Limitations</h5>
-        <p class="text-muted">
-            The project contains automated tests for grade computation,
-            pipeline behavior, and the external chart service.
-        </p>
-
-        <ul class="text-muted">
-            <li><code>tests/test_grades.py</code> — grade-related tests.</li>
-            <li><code>tests/test_pipeline.py</code> — pipeline tests.</li>
-            <li><code>tests/test_services.py</code> — external chart service tests.</li>
-        </ul>
-
-        <div class="alert alert-info mb-0">
-            These tests do not constitute separate automated UI test suites
-            for the AI Slop and improved frontend pages. The CSV upload
-            implementations are frontend demonstrations and do not save
-            records to the database.
-        </div>
-    </div>
-
-    <!-- PROJECT APPLICATION -->
-    <div class="content-card">
-        <h5 class="fw-bold mb-2">Conclusion</h5>
-        <p class="text-muted mb-0">
-            This comparison demonstrates that generated code should not
-            be accepted without review. The improved frontend applies
-            shared templates, organized JavaScript, stronger CSV validation,
-            visible error feedback, and responsive styling. Both versions
-            still require further testing and backend integration before
-            production use.
-        </p>
-    </div>
-
+<div>
+    <span class="eyebrow">AI slop vs. engineered</span>
+    <h1>AI slop vs. our engineered version</h1>
+    <p class="summary">We asked an AI tool, with one short prompt each, for a grade dashboard and a CSV score upload page, and kept
+        the output exactly as it came. It is never put online; only its screenshots are shown here.
+        Below it is compared, screen by screen and rule by rule, with the version we built and tested.</p>
 </div>
+
+<section class="card">
+    <div class="card-head"><div><h2>Main screen: dashboard</h2><small>Same screen sizes: desktop 1366 px, phone 390 px</small></div></div>
+    <div class="compare-grid">
+        <figure><img src="{{ url_for('static', filename='images/ai-slop/ai-slop_screenshots_dashboard-desktop.png') }}" alt="AI slop dashboard on desktop" loading="lazy"><figcaption>AI slop · desktop (hard-coded numbers)</figcaption></figure>
+        <figure><img src="{{ url_for('static', filename='images/compare/dashboard-desktop.png') }}" alt="Our dashboard on desktop" loading="lazy"><figcaption>Engineered · desktop (numbers from the database)</figcaption></figure>
+        <figure><img class="phone" src="{{ url_for('static', filename='images/ai-slop/ai-slop_screenshots_dashboard-mobile1.png') }}" alt="AI slop dashboard on a phone" loading="lazy"><figcaption>AI slop · phone</figcaption></figure>
+        <figure><img class="phone" src="{{ url_for('static', filename='images/compare/dashboard-phone.png') }}" alt="Our dashboard on a phone" loading="lazy"><figcaption>Engineered · phone</figcaption></figure>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-head"><div><h2>Feature: CSV score upload</h2><small>The slop page only previews in the browser; ours runs the pipeline on the server</small></div></div>
+    <div class="compare-grid">
+        <figure><img src="{{ url_for('static', filename='images/ai-slop/ai-slop_screenshots_csv-upload-desktop.png') }}" alt="AI slop CSV upload on desktop" loading="lazy"><figcaption>AI slop · desktop</figcaption></figure>
+        <figure><img src="{{ url_for('static', filename='images/compare/upload-desktop.png') }}" alt="Our CSV upload after a run, on desktop" loading="lazy"><figcaption>Engineered · desktop, after upload</figcaption></figure>
+        <figure><img class="phone" src="{{ url_for('static', filename='images/ai-slop/ai-slop_screenshots_csv-upload-mobile1.png') }}" alt="AI slop CSV upload on a phone" loading="lazy"><figcaption>AI slop · phone</figcaption></figure>
+        <figure><img class="phone" src="{{ url_for('static', filename='images/compare/upload-phone.png') }}" alt="Our CSV upload on a phone" loading="lazy"><figcaption>Engineered · phone</figcaption></figure>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-head"><div><h2>Comparison</h2><small>10 points from the project guide</small></div></div>
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>Aspect</th><th>AI slop</th><th>Engineered</th></tr></thead>
+        <tbody>
+            <tr><td><b>Code structure</b></td><td>One 450 to 480 line HTML file per screen: markup, CSS and JS mixed; no backend</td><td>Flask app split into pages, a REST API, pipeline stage classes and services; shared templates, one CSS and one JS file</td></tr>
+            <tr><td><b>Readability</b></td><td>Long anonymous handlers, repeated markup, sample rows typed into the HTML</td><td>Small named functions and classes, one job each; docstrings on the rules</td></tr>
+            <tr><td><b>Validation</b></td><td>Checks only the file extension and header names in the browser</td><td>Server checks file type and size, required fields and every score 0 to 100; bad rows rejected with a reason</td></tr>
+            <tr><td><b>Error handling</b></td><td><code>alert()</code> pop-ups; nothing is sent, so no network errors</td><td>Loading, empty and error messages on the page; one JSON error format; custom exceptions; QuickChart timeout and fallback</td></tr>
+            <tr><td><b>Security</b></td><td>No sign-in; anyone opening the file sees all grades</td><td>Hashed passwords, roles, HttpOnly session cookie, CSRF token, students see only their own grade</td></tr>
+            <tr><td><b>Accessibility</b></td><td><code>alert()</code> blocks the page; icon-only buttons</td><td>Labels on every field, skip link, focus outline, text with every colour, live regions for messages</td></tr>
+            <tr><td><b>Responsiveness</b></td><td>Bootstrap grid; wide tables scroll sideways on phones</td><td>Tables turn into stacked cards under 560 px; checked on a 390 px screen</td></tr>
+            <tr><td><b>Performance</b></td><td>Downloads Bootstrap, icons and Chart.js from a CDN</td><td>One small CSS and JS file, no framework; chart images cached</td></tr>
+            <tr><td><b>Tests</b></td><td>None; fails 9 of the 10 rules below</td><td>Unit tests for every pipeline stage, API, auth and services, plus the 10 rules below</td></tr>
+            <tr><td><b>Documentation</b></td><td>A few inline comments</td><td>README, this page, the Architecture page, docstrings</td></tr>
+        </tbody>
+    </table></div>
+</section>
+
+<section class="card">
+    <div class="card-head"><div><h2>Same rules, both versions</h2><small>Checked by our automated tests</small></div></div>
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>Rule checked</th><th>AI slop</th><th>Engineered</th></tr></thead>
+        <tbody>
+            <tr><td>Scores outside 0 to 100 are rejected</td><td class="verdict-fail">Fail: no range check at all</td><td class="verdict-pass">Pass</td></tr>
+            <tr><td>Duplicate student IDs are removed</td><td class="verdict-fail">Fail: both rows kept</td><td class="verdict-pass">Pass</td></tr>
+            <tr><td>Uploaded scores are saved through an API</td><td class="verdict-fail">Fail: preview only, nothing saved</td><td class="verdict-pass">Pass</td></tr>
+            <tr><td>Dashboard numbers come from real data</td><td class="verdict-fail">Fail: average 86.45 typed into the HTML</td><td class="verdict-pass">Pass</td></tr>
+            <tr><td>Errors are shown on the page, not <code>alert()</code></td><td class="verdict-fail">Fail: 5 alert() calls</td><td class="verdict-pass">Pass</td></tr>
+            <tr><td>CSV with a quoted comma ("Santos, Jr.") is read correctly</td><td class="verdict-fail">Fail: <code>split(',')</code> breaks the row</td><td class="verdict-pass">Pass</td></tr>
+            <tr><td>Server rejects a non-CSV file</td><td class="verdict-fail">Fail: no server</td><td class="verdict-pass">Pass</td></tr>
+            <tr><td>Pages need a sign-in</td><td class="verdict-fail">Fail</td><td class="verdict-pass">Pass</td></tr>
+            <tr><td>No CSS/JS framework from a CDN</td><td class="verdict-fail">Fail: Bootstrap, icons, Chart.js</td><td class="verdict-pass">Pass</td></tr>
+            <tr><td>User text is not put into <code>innerHTML</code> raw</td><td class="verdict-pass">Pass: uses textContent</td><td class="verdict-pass">Pass</td></tr>
+        </tbody>
+    </table></div>
+    <p class="hint" style="margin-top:10px">The slop files have no backend, so its rules are checked by reading its source; ours are checked by running the real pipeline and Flask app.</p>
+</section>
+
+<section class="card">
+    <div class="card-head"><div><h2>Same task, real code</h2><small>Reading the uploaded scores</small></div></div>
+    <div class="grid-2">
+        <div><p class="label" style="margin-bottom:6px">AI slop: CSV upload page</p>
+<pre class="code">const values = line.split(',');
+return {
+  student_id: values[headers.indexOf('student_id')]?.trim(),
+  prelim_score: values[headers.indexOf('prelim_score')]?.trim(),
+  ...
+};
+// no range check, no duplicate check, nothing saved</pre></div>
+        <div><p class="label" style="margin-bottom:6px">Engineered: Validate and Clean stages</p>
+<pre class="code">def parse_score(field, value, max_score=100):
+    text = str(value).strip()
+    if text == "":
+        raise MissingFieldError(field)
+    try:
+        score = float(text)
+    except ValueError:
+        raise InvalidScoreError(field, value, max_score)
+    if score &lt; 0 or score &gt; max_score:
+        raise InvalidScoreError(field, value, max_score)
+    return score
+
+# clean.py: a set finds duplicates fast
+if student_id in seen_ids:
+    self.add_error(f"Duplicate student ID removed: {student_id}")
+    continue</pre></div>
+    </div>
+</section>
 {% endblock %}

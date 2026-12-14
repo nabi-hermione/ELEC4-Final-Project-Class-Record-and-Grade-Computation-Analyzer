@@ -1,185 +1,78 @@
 {% extends "base.html" %}
-
+{% from "_icons.html" import icon %}
 {% block title %}Pipeline{% endblock %}
-
 {% block content %}
-<div class="container-fluid py-4">
-
-    <!-- PAGE HEADER -->
-    <div class="mb-4">
-        <h2 class="fw-bold mb-1">Processing Pipeline</h2>
-        <p class="text-muted mb-0">
-            Monitor the workflow used to acquire, validate, clean,
-            process, and store student grade records.
-        </p>
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Data pipeline</span>
+        <h1>Pipeline</h1>
+        <p class="lead">Every upload goes through these stages in order. Each problem row is logged with a reason.</p>
     </div>
-
-    <!-- PIPELINE STATUS -->
-    <div class="content-card mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <h5 class="fw-bold mb-1">Pipeline Status</h5>
-                <p class="text-muted small mb-0">
-                    Current execution information
-                </p>
-            </div>
-
-            <span class="badge text-bg-secondary px-3 py-2">
-                Awaiting Execution Data
-            </span>
-        </div>
-
-        <hr>
-
-        <div class="row g-3">
-            <div class="col-12 col-md-4">
-                <p class="text-muted small mb-1">Last Execution</p>
-                <h6 class="fw-semibold mb-0">—</h6>
-            </div>
-
-            <div class="col-12 col-md-4">
-                <p class="text-muted small mb-1">Records Processed</p>
-                <h6 class="fw-semibold mb-0">—</h6>
-            </div>
-
-            <div class="col-12 col-md-4">
-                <p class="text-muted small mb-1">Execution Duration</p>
-                <h6 class="fw-semibold mb-0">—</h6>
-            </div>
-        </div>
+    <div class="toolbar">
+        <a class="btn" href="{{ url_for('architecture') }}#pipeline">{{ icon('layers', 16) }} Architecture</a>
+        <button class="btn btn-primary" id="run" type="button">{{ icon('play', 16) }} Run pipeline now</button>
     </div>
-
-    <!-- PIPELINE STAGES -->
-    <div class="content-card mb-4">
-        <h5 class="fw-bold mb-1">Pipeline Stages</h5>
-        <p class="text-muted small mb-4">
-            Seven stages of the system workflow
-        </p>
-
-        <div class="row g-3">
-
-            <div class="col-12 col-md-6 col-xl-4">
-                <div class="border rounded-3 p-3 h-100">
-                    <div class="d-flex align-items-center gap-3 mb-2">
-                        <span class="badge text-bg-primary">01</span>
-                        <h6 class="fw-bold mb-0">Acquire</h6>
-                    </div>
-                    <p class="text-muted small mb-0">
-                        Reads and collects raw student score records
-                        from the input source.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-xl-4">
-                <div class="border rounded-3 p-3 h-100">
-                    <div class="d-flex align-items-center gap-3 mb-2">
-                        <span class="badge text-bg-primary">02</span>
-                        <h6 class="fw-bold mb-0">Validate</h6>
-                    </div>
-                    <p class="text-muted small mb-0">
-                        Checks input records for required fields,
-                        valid values, and data consistency.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-xl-4">
-                <div class="border rounded-3 p-3 h-100">
-                    <div class="d-flex align-items-center gap-3 mb-2">
-                        <span class="badge text-bg-primary">03</span>
-                        <h6 class="fw-bold mb-0">Clean</h6>
-                    </div>
-                    <p class="text-muted small mb-0">
-                        Prepares accepted records for grade computation
-                        and removes invalid or inconsistent data.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-xl-4">
-                <div class="border rounded-3 p-3 h-100">
-                    <div class="d-flex align-items-center gap-3 mb-2">
-                        <span class="badge text-bg-primary">04</span>
-                        <h6 class="fw-bold mb-0">Process</h6>
-                    </div>
-                    <p class="text-muted small mb-0">
-                        Computes student grades and class performance
-                        using the configured grading criteria.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-xl-4">
-                <div class="border rounded-3 p-3 h-100">
-                    <div class="d-flex align-items-center gap-3 mb-2">
-                        <span class="badge text-bg-primary">05</span>
-                        <h6 class="fw-bold mb-0">Store</h6>
-                    </div>
-                    <p class="text-muted small mb-0">
-                        Saves processed grades, pipeline logs,
-                        and generated reports.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-xl-4">
-                <div class="border rounded-3 p-3 h-100">
-                    <div class="d-flex align-items-center gap-3 mb-2">
-                        <span class="badge text-bg-primary">06</span>
-                        <h6 class="fw-bold mb-0">Model</h6>
-                    </div>
-                    <p class="text-muted small mb-0">
-                        Reserved stage in the proposed architecture.
-                        No separate model stage is currently implemented.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-xl-4">
-                <div class="border rounded-3 p-3 h-100">
-                    <div class="d-flex align-items-center gap-3 mb-2">
-                        <span class="badge text-bg-primary">07</span>
-                        <h6 class="fw-bold mb-0">Serve and Visualize</h6>
-                    </div>
-                    <p class="text-muted small mb-0">
-                        Planned presentation of processed results
-                        through the Flask interface, API, and visualizations.
-                    </p>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- EXECUTION LOGS -->
-    <div class="content-card">
-        <h5 class="fw-bold mb-1">Execution Logs</h5>
-        <p class="text-muted small mb-3">
-            Pipeline stage results and execution details
-        </p>
-
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Stage</th>
-                        <th>Status</th>
-                        <th>Duration</th>
-                        <th>Details</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr>
-                        <td colspan="4" class="text-center text-muted py-4">
-                            No execution logs available yet.
-                        </td>
-                    </tr>
-                </tbody>
+</div>
+<div id="message" aria-live="polite"></div>
+<div class="card">
+    <div class="card-head"><div><h3>Stages</h3><small>Raw CSV in, graded records out</small></div></div>
+    {% include "_pipeline_flow.html" %}
+</div>
+<section class="grid-main">
+    <div class="card">
+        <div class="card-head"><div><h3>Last run</h3><small id="run-note">&nbsp;</small></div><span class="tag" id="run-tag">—</span></div>
+        <div class="table-wrap">
+            <table class="table stack">
+                <thead><tr><th>Stage</th><th>Status</th><th class="num">In</th><th class="num">Out</th><th class="num">Errors</th><th class="num">Time</th></tr></thead>
+                <tbody id="stages"><tr><td colspan="6"><div class="state"><span class="spinner"></span> Loading…</div></td></tr></tbody>
             </table>
         </div>
     </div>
+    <div class="card">
+        <div class="card-head"><div><h3>Rejected and removed rows</h3><small>Every problem is logged with a reason</small></div></div>
+        <div id="errors"></div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+    const { api, esc, num } = window.App;
+    const $ = (id) => document.getElementById(id);
 
-</div>
+    function render(run) {
+        const total = run.stages.reduce((sum, s) => sum + Number(s.run_time_ms || 0), 0);
+        const ok = run.stages.every((s) => s.status === "done");
+        $("run-note").textContent = `Run #${run.run_id}${run.finished_at ? " · " + run.finished_at : ""} · ${total.toFixed(2)} ms total`;
+        $("run-tag").textContent = ok ? "Done" : "Failed";
+        $("run-tag").className = `tag ${ok ? "tag-good" : "tag-bad"}`;
+        $("stages").innerHTML = run.stages.map((s) => `<tr>
+            <td><b>${esc(s.stage)}</b></td>
+            <td data-label="Status"><span class="tag ${s.status === "done" ? "tag-good" : "tag-bad"}">${esc(s.status)}</span></td>
+            <td class="num" data-label="In">${s.records_in}</td><td class="num" data-label="Out">${s.records_out}</td>
+            <td class="num" data-label="Errors">${s.errors}</td><td class="num" data-label="Time">${num(s.run_time_ms)} ms</td></tr>`).join("");
+        const messages = run.stages.flatMap((s) => (s.error_messages || []).map((m) => ({ stage: s.stage, m })));
+        $("errors").innerHTML = messages.length
+            ? `<table class="table"><tbody>${messages.map((e) => `<tr><td><span class="tag tag-bad">${esc(e.stage)}</span></td><td>${esc(e.m)}</td></tr>`).join("")}</tbody></table>`
+            : `<div class="state">No rows were rejected in this run.</div>`;
+    }
+
+    async function load() {
+        try { render(await api("/api/pipeline/runs/latest")); }
+        catch (error) { $("stages").innerHTML = `<tr><td colspan="6"><div class="state">${esc(error.message)}</div></td></tr>`; }
+    }
+
+    $("run").addEventListener("click", async () => {
+        $("run").disabled = true;
+        $("message").innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Running the pipeline…</div>`;
+        try {
+            render(await api("/api/pipeline/runs", { method: "POST" }));
+            $("message").innerHTML = `<div class="alert alert-success">Pipeline finished.</div>`;
+        } catch (error) {
+            $("message").innerHTML = `<div class="alert alert-error">${esc(error.message)}</div>`;
+        } finally { $("run").disabled = false; }
+    });
+    load();
+})();
+</script>
 {% endblock %}

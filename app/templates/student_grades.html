@@ -1,64 +1,54 @@
 {% extends "base.html" %}
-
 {% block title %}My Grades{% endblock %}
-
 {% block content %}
-<div class="container-fluid py-4">
-    <div class="mb-4">
-        <span class="text-primary fw-semibold small text-uppercase">
-            <i class="bi bi-person-check-fill me-1"></i> Student Portal
-        </span>
-        <h2 class="fw-bold mb-1 mt-1">My Grades</h2>
-        <p class="text-muted mb-0">
-            Computed grade results for {{ student.first_name }} {{ student.last_name }}.
-        </p>
-    </div>
-
-    <div class="content-card">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h5 class="fw-bold mb-1">Academic Summary</h5>
-                <p class="text-muted small mb-0">
-                    Student ID: {{ student.student_id }}{% if student.section %} · Section: {{ student.section }}{% endif %}
-                </p>
-            </div>
-            <span class="badge text-bg-light border px-3 py-2">Current CSV records</span>
-        </div>
-
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th scope="col">Midterm</th>
-                        <th scope="col">Final Term</th>
-                        <th scope="col">Overall</th>
-                        <th scope="col">Transmuted Grade</th>
-                        <th scope="col">Remark</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>{{ "%.2f"|format(student.midterm_percentage) }}%</td>
-                        <td>{{ "%.2f"|format(student.final_term_percentage) }}%</td>
-                        <td><strong>{{ "%.2f"|format(student.final_percentage) }}%</strong></td>
-                        <td>{{ "%.2f"|format(student.grade) }}</td>
-                        <td>
-                            {% if student.remark == "Passed" %}
-                            <span class="badge text-bg-success">Passed</span>
-                            {% else %}
-                            <span class="badge text-bg-danger">{{ student.remark }}</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="border-top mt-3 pt-3">
-            <small class="text-muted">
-                Grades are computed from the validated score records using the configured grading criteria.
-            </small>
-        </div>
+<div class="page-head">
+    <div>
+        <span class="eyebrow">{{ student.username }}</span>
+        <h1>{{ student.full_name }}</h1>
+        <p class="lead">Your grades, computed from the scores your instructor recorded.</p>
     </div>
 </div>
+{% if not grades %}
+<div class="card"><div class="state">No grades have been recorded for you yet.</div></div>
+{% endif %}
+{% for g in grades %}
+<section class="grid-main">
+    <div class="card">
+        <div class="card-head"><div><h3>{{ g.class_name }}</h3><small>{{ g.class_code }}</small></div>
+            <span class="tag {{ 'tag-good' if g.remark == 'Passed' else 'tag-bad' }}">{{ g.remark }}</span></div>
+        <div class="result">
+            <span class="big">{{ '%.2f'|format(g.grade) }}</span>
+            <div><b>{{ '%.2f'|format(g.final_percentage) }}%</b> final percentage<br><span class="muted small">Passing mark is 75%</span></div>
+        </div>
+        <div class="meter" style="margin-top:16px"><div style="width:{{ g.final_percentage }}%"></div></div>
+    </div>
+    <div class="card">
+        <div class="card-head"><div><h3>Breakdown</h3><small>Scores out of 100</small></div></div>
+        <dl class="kv">
+            {% if g.mid_quizzes is not none %}
+            <dt>Midterm quizzes / exam / project</dt><dd>{{ '%.1f'|format(g.mid_quizzes) }} / {{ '%.1f'|format(g.mid_exam) }} / {{ '%.1f'|format(g.mid_project) }}</dd>
+            <dt>Final quizzes / exam / project</dt><dd>{{ '%.1f'|format(g.final_quizzes) }} / {{ '%.1f'|format(g.final_exam) }} / {{ '%.1f'|format(g.final_project) }}</dd>
+            {% endif %}
+            <dt>Midterm percentage</dt><dd>{{ '%.2f'|format(g.midterm_percentage) }}%</dd>
+            <dt>Final term percentage</dt><dd>{{ '%.2f'|format(g.final_term_percentage) }}%</dd>
+            <dt>Final percentage</dt><dd>{{ '%.2f'|format(g.final_percentage) }}%</dd>
+        </dl>
+    </div>
+</section>
+{% if g.mid_quizzes is not none %}
+{% set w = g.steps.weights %}{% set t = g.steps.terms %}
+<section class="card">
+    <div class="card-head"><div><h3>How your grade was computed</h3><small>{{ g.class_code }} · your instructor's weights for this class</small></div></div>
+    <ol class="steps">
+        <li><b>Midterm %</b> = quizzes {{ '%.2f'|format(g.mid_quizzes) }} × {{ w.class_standing }}% + exam {{ '%.2f'|format(g.mid_exam) }} × {{ w.exam }}% + project {{ '%.2f'|format(g.mid_project) }} × {{ w.project }}% = <b>{{ '%.2f'|format(g.midterm_percentage) }}%</b></li>
+        <li><b>Final term %</b> = quizzes {{ '%.2f'|format(g.final_quizzes) }} × {{ w.class_standing }}% + exam {{ '%.2f'|format(g.final_exam) }} × {{ w.exam }}% + project {{ '%.2f'|format(g.final_project) }} × {{ w.project }}% = <b>{{ '%.2f'|format(g.final_term_percentage) }}%</b></li>
+        <li><b>Final %</b> = midterm {{ '%.2f'|format(g.midterm_percentage) }} × {{ t.midterm }}% + final term {{ '%.2f'|format(g.final_term_percentage) }} × {{ t.final }}% = <b>{{ '%.2f'|format(g.final_percentage) }}%</b></li>
+        <li><b>Grade</b>: {{ '%.2f'|format(g.final_percentage) }}% rounds to {{ g.steps.whole }}%.
+            {% if g.steps.band is not none %}{{ g.steps.whole }}% falls in the {{ g.steps.band }}–{{ g.steps.band_high }}% row of the transmutation table, so the grade is <b>{{ '%.2f'|format(g.grade) }}</b> ({{ g.remark }}).
+            {% else %}That is below {{ transmutation_table[-1][0] }}%, so the grade is <b>{{ '%.2f'|format(g.grade) }}</b> ({{ g.remark }}).{% endif %}</li>
+    </ol>
+    <p class="hint" style="margin-top:8px">Quizzes are the class standing; when there are several quizzes, their average is used.</p>
+</section>
+{% endif %}
+{% endfor %}
 {% endblock %}
