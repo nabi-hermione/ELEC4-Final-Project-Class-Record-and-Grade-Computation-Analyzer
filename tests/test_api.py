@@ -55,11 +55,21 @@ class TestDatabaseApi(unittest.TestCase):
                 "role": "student",
                 "full_name": "Panel Test Student",
                 "email": "panel@example.com",
+                "section": "CPE412-4A",
             },
         )
         self.assertEqual(created.status_code, 201)
         user_id = created.get_json()["id"]
         self.assertEqual(created.get_json()["email"], "panel@example.com")
+        class_id = fetch_one(
+            "SELECT id FROM classes WHERE code = ?", ("CPE412-4A",)
+        )["id"]
+        self.assertIsNotNone(
+            fetch_one(
+                "SELECT id FROM scores WHERE class_id = ? AND student_id = ?",
+                (class_id, user_id),
+            )
+        )
 
         updated = self.client.put(
             f"/api/users/{user_id}",
@@ -171,6 +181,25 @@ class TestDatabaseApi(unittest.TestCase):
         self.assertIsNotNone(registered)
         self.assertEqual(registered["section"], "CPE412-4A")
         self.assertEqual(registered["email"], "registered@example.com")
+        class_id = fetch_one(
+            "SELECT id FROM classes WHERE code = ?", ("CPE412-4A",)
+        )["id"]
+        score = fetch_one(
+            """
+            SELECT mid_quizzes, mid_exam, mid_project,
+                   final_quizzes, final_exam, final_project
+            FROM scores WHERE class_id = ? AND student_id = ?
+            """,
+            (class_id, registered["id"]),
+        )
+        self.assertIsNotNone(score)
+        self.assertEqual(
+            [score[field] for field in (
+                "mid_quizzes", "mid_exam", "mid_project",
+                "final_quizzes", "final_exam", "final_project",
+            )],
+            [0, 0, 0, 0, 0, 0],
+        )
         grades_page = self.client.get("/grades")
         self.assertIn(b"Panel Registered Student", grades_page.data)
         self.assertIn(b"CPE412-4A", grades_page.data)
