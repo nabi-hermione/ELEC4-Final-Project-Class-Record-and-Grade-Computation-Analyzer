@@ -294,9 +294,13 @@ def classes():
             FROM classes c
             JOIN users u ON u.id = c.instructor_id
             WHERE c.instructor_id = ?
+               OR NOT EXISTS (
+                   SELECT 1 FROM classes
+                   WHERE instructor_id = ?
+               )
             ORDER BY c.id
             """,
-            (session["user_id"],),
+            (session["user_id"], session["user_id"]),
         )
         return jsonify(rows)
 

@@ -55,6 +55,12 @@
     /** Fill a <select> with the signed-in instructor's classes. */
     async function classPicker(select, onChange) {
         const classes = await api("/api/classes");
+        if (!classes.length) {
+            select.innerHTML = '<option value="">No classes available</option>';
+            select.disabled = true;
+            return classes;
+        }
+        select.disabled = false;
         select.innerHTML = classes.map((c) => `<option value="${c.id}">${esc(c.code)} · ${esc(c.name)}</option>`).join("");
         const saved = localStorage.getItem("classId");
         if (saved && classes.some((c) => String(c.id) === saved)) select.value = saved;

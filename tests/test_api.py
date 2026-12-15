@@ -126,6 +126,30 @@ class TestDatabaseApi(unittest.TestCase):
             all(row["instructor_id"] == instructor["id"] for row in rows)
         )
 
+    def test_unassigned_instructor_can_see_available_classes(self):
+        created = self.api_post(
+            "/api/users",
+            {
+                "username": f"unassigned-{uuid.uuid4().hex[:8]}",
+                "password": "demo1234",
+                "role": "instructor",
+                "full_name": "Unassigned Instructor",
+            },
+        )
+        self.assertEqual(created.status_code, 201)
+        with self.client.session_transaction() as browser_session:
+            browser_session["role"] = "instructor"
+            browser_session["user_id"] = created.get_json()["id"]
+
+        response = self.client.get("/api/classes")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            len(response.get_json()),
+            fetch_one("SELECT COUNT(*) AS count FROM classes")["count"],
+        )
+        execute("DELETE FROM users WHERE id = ?", (created.get_json()["id"],))
+
     def test_register_and_database_login_work(self):
         username = f"register-{uuid.uuid4().hex[:8]}"
         response = self.client.post(
