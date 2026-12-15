@@ -47,6 +47,11 @@
                     {% endfor %}
                 </select>
             </div>
+            <div class="field" id="emailField">
+                <label for="email">E-mail address</label>
+                <input id="email" name="email" class="input" type="email" required autocomplete="email">
+                <span class="hint">Your instructor will use this address for grade notices.</span>
+            </div>
             <div class="field"><label for="password">Password</label><input id="password" name="password" class="input" type="password" minlength="8" required autocomplete="new-password"><span class="hint">At least 8 characters.</span></div>
             <button type="submit" class="btn btn-primary btn-block">Create account</button>
             <p class="alt">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
@@ -57,12 +62,17 @@
     const roleInputs = document.querySelectorAll('input[name="role"]');
     const sectionField = document.getElementById("sectionField");
     const sectionSelect = document.getElementById("section");
+    const emailField = document.getElementById("emailField");
+    const emailInput = document.getElementById("email");
 
     function updateSectionField() {
         const isStudent = document.querySelector('input[name="role"]:checked').value === "student";
         sectionField.hidden = !isStudent;
         sectionSelect.required = isStudent;
+        emailField.hidden = !isStudent;
+        emailInput.required = isStudent;
         if (!isStudent) sectionSelect.value = "";
+        if (!isStudent) emailInput.value = "";
     }
 
     roleInputs.forEach((input) => input.addEventListener("change", updateSectionField));

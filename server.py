@@ -24,6 +24,7 @@ from database import execute, fetch_all, fetch_one, init_database
 from pipeline.config import FAILING_GRADE, TRANSMUTATION_TABLE
 from pipeline.grades import round_half_up
 from scripts.seed import seed_database
+from services.mailer import is_valid_email
 
 app = Flask(
     __name__,
@@ -179,6 +180,7 @@ def register():
         full_name = request.form.get("full_name", "").strip()
         role = request.form.get("role", "")
         section = request.form.get("section", "").strip()
+        email = request.form.get("email", "").strip()
         if not username or not password or not full_name or role not in (
             "instructor",
             "student",
@@ -193,12 +195,18 @@ def register():
         }:
             flash("Choose a valid section.", "error")
             return render_template("register.html", sections=sections), 400
+        if role == "student" and not email:
+            flash("Enter your e-mail address.", "error")
+            return render_template("register.html", sections=sections), 400
+        if email and not is_valid_email(email):
+            flash("Enter a valid e-mail address.", "error")
+            return render_template("register.html", sections=sections), 400
         try:
             execute(
                 """
                 INSERT INTO users
-                    (username, password_hash, role, full_name, section)
-                VALUES (?, ?, ?, ?, ?)
+                    (username, password_hash, role, full_name, section, email)
+                VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 (
                     username,
@@ -206,6 +214,7 @@ def register():
                     role,
                     full_name,
                     section if role == "student" else None,
+                    email if role == "student" else None,
                 ),
             )
         except Exception as error:
