@@ -11,8 +11,6 @@
     <div class="toolbar">
         <label class="visually-hidden" for="class-select">Class</label>
         <select id="class-select" class="input input-sm" style="width:auto"></select>
-        <a class="btn" id="export" href="#" download>{{ icon('download', 16) }} Export CSV</a>
-        <a class="btn btn-primary" id="export-pdf" href="#" download>{{ icon('download', 16) }} Export PDF</a>
     </div>
 </div>
 <div id="error"></div>
@@ -93,8 +91,6 @@
 
     async function load(classId) {
         $("error").innerHTML = "";
-        $("export").href = `/api/reports/${classId}.csv`;
-        $("export-pdf").href = `/api/reports/${classId}.pdf`;
         try {
             const [stats, grades] = await Promise.all([
                 api(`/api/statistics/${classId}`),
