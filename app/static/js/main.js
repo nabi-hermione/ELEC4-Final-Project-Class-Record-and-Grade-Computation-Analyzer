@@ -52,22 +52,18 @@
             : `<div class="state">${message === "loading" ? '<span class="spinner"></span> Loading…' : esc(message)}</div>`;
     }
 
-    /** Fill a <select> with the classes that have grades; remembers the choice. */
+    /** Fill a <select> with the signed-in instructor's classes. */
     async function classPicker(select, onChange) {
         const classes = await api("/api/classes");
-        const grades = await api("/api/grades");
-        const withGrades = new Set(grades.map((g) => g.class_id));
-        const list = classes.filter((c) => withGrades.has(c.id));
-        const options = list.length ? list : classes;
-        select.innerHTML = options.map((c) => `<option value="${c.id}">${esc(c.code)} · ${esc(c.name)}</option>`).join("");
+        select.innerHTML = classes.map((c) => `<option value="${c.id}">${esc(c.code)} · ${esc(c.name)}</option>`).join("");
         const saved = localStorage.getItem("classId");
-        if (saved && options.some((c) => String(c.id) === saved)) select.value = saved;
+        if (saved && classes.some((c) => String(c.id) === saved)) select.value = saved;
         select.addEventListener("change", () => {
             localStorage.setItem("classId", select.value);
             onChange(Number(select.value));
         });
         onChange(Number(select.value));
-        return options;
+        return classes;
     }
 
     // Phone menu

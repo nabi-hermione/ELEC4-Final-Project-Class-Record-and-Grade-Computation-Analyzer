@@ -175,15 +175,18 @@ def users():
         return _error(message, 400)
     if data["role"] not in ("instructor", "student"):
         return _error("Role must be instructor or student.", 400)
+    email = str(data.get("email") or "").strip()
+    if email and not is_valid_email(email):
+        return _error("Enter a valid e-mail address, like juan@example.com.", 400)
 
     try:
         row = execute(
             """
             INSERT INTO users
-                (username, password_hash, role, full_name, section)
-            VALUES (?, ?, ?, ?, ?)
+                (username, password_hash, role, full_name, section, email)
+            VALUES (?, ?, ?, ?, ?, ?)
             RETURNING id, username, role, full_name, section,
-                      is_active, created_at
+                      email, is_active, created_at
             """,
             (
                 data["username"].strip(),
@@ -191,6 +194,7 @@ def users():
                 data["role"],
                 data["full_name"].strip(),
                 (data.get("section") or "").strip() or None,
+                email or None,
             ),
             fetchone=True,
         )
@@ -289,8 +293,10 @@ def classes():
                    u.full_name AS instructor_name
             FROM classes c
             JOIN users u ON u.id = c.instructor_id
+            WHERE c.instructor_id = ?
             ORDER BY c.id
-            """
+            """,
+            (session["user_id"],),
         )
         return jsonify(rows)
 

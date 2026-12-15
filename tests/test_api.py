@@ -54,10 +54,12 @@ class TestDatabaseApi(unittest.TestCase):
                 "password": "demo1234",
                 "role": "student",
                 "full_name": "Panel Test Student",
+                "email": "panel@example.com",
             },
         )
         self.assertEqual(created.status_code, 201)
         user_id = created.get_json()["id"]
+        self.assertEqual(created.get_json()["email"], "panel@example.com")
 
         updated = self.client.put(
             f"/api/users/{user_id}",
@@ -78,6 +80,18 @@ class TestDatabaseApi(unittest.TestCase):
         bad = self.api_post("/api/users", {"username": "missing-fields"})
         self.assertEqual(bad.status_code, 400)
 
+        bad_email = self.api_post(
+            "/api/users",
+            {
+                "username": "bad-email",
+                "password": "demo1234",
+                "role": "student",
+                "full_name": "Bad Email Student",
+                "email": "not-an-email",
+            },
+        )
+        self.assertEqual(bad_email.status_code, 400)
+
         duplicate = self.api_post(
             "/api/users",
             {
@@ -94,6 +108,24 @@ class TestDatabaseApi(unittest.TestCase):
         response = self.client.get("/api/users")
         self.assertEqual(response.status_code, 401)
 
+    def test_classes_are_limited_to_the_signed_in_instructor(self):
+        instructor = fetch_one(
+            "SELECT id FROM users WHERE username = ?", ("instructor01",)
+        )
+        assigned = fetch_one(
+            "SELECT COUNT(*) AS count FROM classes WHERE instructor_id = ?",
+            (instructor["id"],),
+        )["count"]
+
+        response = self.client.get("/api/classes")
+
+        self.assertEqual(response.status_code, 200)
+        rows = response.get_json()
+        self.assertEqual(len(rows), assigned)
+        self.assertTrue(
+            all(row["instructor_id"] == instructor["id"] for row in rows)
+        )
+
     def test_register_and_database_login_work(self):
         username = f"register-{uuid.uuid4().hex[:8]}"
         response = self.client.post(
@@ -105,14 +137,16 @@ class TestDatabaseApi(unittest.TestCase):
                 "role": "student",
                 "full_name": "Panel Registered Student",
                 "section": "CPE412-4A",
+                "email": "registered@example.com",
             },
         )
         self.assertEqual(response.status_code, 302)
         registered = fetch_one(
-            "SELECT id, section FROM users WHERE username = ?", (username,)
+            "SELECT id, section, email FROM users WHERE username = ?", (username,)
         )
         self.assertIsNotNone(registered)
         self.assertEqual(registered["section"], "CPE412-4A")
+        self.assertEqual(registered["email"], "registered@example.com")
         grades_page = self.client.get("/grades")
         self.assertIn(b"Panel Registered Student", grades_page.data)
         self.assertIn(b"CPE412-4A", grades_page.data)
@@ -134,6 +168,25 @@ class TestDatabaseApi(unittest.TestCase):
         self.assertEqual(self.client.get("/my-grades").status_code, 200)
 
         execute("DELETE FROM users WHERE username = ?", (username,))
+
+    def test_registration_rejects_invalid_email(self):
+        username = f"invalid-email-{uuid.uuid4().hex[:8]}"
+        response = self.client.post(
+            "/register",
+            data={
+                "csrf_token": self.csrf,
+                "username": username,
+                "password": "demo1234",
+                "role": "student",
+                "full_name": "Invalid Email Student",
+                "section": "CPE412-4A",
+                "email": "not-an-email",
+            },
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIsNone(
+            fetch_one("SELECT id FROM users WHERE username = ?", (username,))
+        )
 
     def test_new_criteria_recompute_every_grade_in_the_class(self):
         class_id = fetch_one("SELECT id FROM classes WHERE code = ?", ("CPE412-4A",))["id"]
