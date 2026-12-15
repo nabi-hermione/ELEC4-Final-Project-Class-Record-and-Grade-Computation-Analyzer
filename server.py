@@ -19,7 +19,7 @@ from flask import (  # type: ignore[import-not-found]
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from api import api
+from api import api, enroll_student
 from database import execute, fetch_all, fetch_one, init_database
 from pipeline.config import FAILING_GRADE, TRANSMUTATION_TABLE
 from pipeline.grades import round_half_up
@@ -201,12 +201,14 @@ def register():
         if email and not is_valid_email(email):
             flash("Enter a valid e-mail address.", "error")
             return render_template("register.html", sections=sections), 400
+        created_user_id = None
         try:
-            execute(
+            user = execute(
                 """
                 INSERT INTO users
                     (username, password_hash, role, full_name, section, email)
                 VALUES (?, ?, ?, ?, ?, ?)
+                RETURNING id
                 """,
                 (
                     username,
@@ -216,8 +218,14 @@ def register():
                     section if role == "student" else None,
                     email if role == "student" else None,
                 ),
+                fetchone=True,
             )
+            created_user_id = user["id"]
+            if role == "student":
+                enroll_student(created_user_id, section)
         except Exception as error:
+            if created_user_id:
+                execute("DELETE FROM users WHERE id = ?", (created_user_id,))
             if isinstance(error, (sqlite3.IntegrityError, psycopg2.errors.UniqueViolation)):
                 flash("That username already exists.", "error")
                 return render_template("register.html", sections=sections), 409

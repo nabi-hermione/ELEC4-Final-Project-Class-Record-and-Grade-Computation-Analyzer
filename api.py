@@ -153,6 +153,23 @@ def _grade_distribution(grades):
     return counts
 
 
+def enroll_student(student_id, section):
+    """Add a newly registered student to the class matching their section."""
+    class_row = fetch_one("SELECT id FROM classes WHERE code = ?", (section,))
+    if not class_row:
+        return False
+    execute(
+        """
+        INSERT INTO scores
+            (class_id, student_id, mid_quizzes, mid_exam, mid_project,
+             final_quizzes, final_exam, final_project)
+        VALUES (?, ?, 0, 0, 0, 0, 0, 0)
+        """,
+        (class_row["id"], student_id),
+    )
+    return True
+
+
 @api.route("/users", methods=["GET", "POST"])
 @_role_required("instructor")
 def users():
@@ -178,7 +195,13 @@ def users():
     email = str(data.get("email") or "").strip()
     if email and not is_valid_email(email):
         return _error("Enter a valid e-mail address, like juan@example.com.", 400)
+    section = (data.get("section") or "").strip() or None
+    if data["role"] == "student" and section and not fetch_one(
+        "SELECT id FROM classes WHERE code = ?", (section,)
+    ):
+        return _error("Section not found.", 400)
 
+    created_user_id = None
     try:
         row = execute(
             """
@@ -193,12 +216,17 @@ def users():
                 generate_password_hash(data["password"]),
                 data["role"],
                 data["full_name"].strip(),
-                (data.get("section") or "").strip() or None,
+                section,
                 email or None,
             ),
             fetchone=True,
         )
+        created_user_id = row["id"]
+        if data["role"] == "student" and section:
+            enroll_student(created_user_id, section)
     except Exception as error:
+        if created_user_id:
+            execute("DELETE FROM users WHERE id = ?", (created_user_id,))
         if _unique_error(error):
             return _error("A user with this username already exists.", 409)
         return _error("Unable to create the user.", 500)
