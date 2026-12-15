@@ -289,8 +289,10 @@ def classes():
                    u.full_name AS instructor_name
             FROM classes c
             JOIN users u ON u.id = c.instructor_id
+            WHERE c.instructor_id = ?
             ORDER BY c.id
-            """
+            """,
+            (session["user_id"],),
         )
         return jsonify(rows)
 

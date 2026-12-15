@@ -94,6 +94,24 @@ class TestDatabaseApi(unittest.TestCase):
         response = self.client.get("/api/users")
         self.assertEqual(response.status_code, 401)
 
+    def test_classes_are_limited_to_the_signed_in_instructor(self):
+        instructor = fetch_one(
+            "SELECT id FROM users WHERE username = ?", ("instructor01",)
+        )
+        assigned = fetch_one(
+            "SELECT COUNT(*) AS count FROM classes WHERE instructor_id = ?",
+            (instructor["id"],),
+        )["count"]
+
+        response = self.client.get("/api/classes")
+
+        self.assertEqual(response.status_code, 200)
+        rows = response.get_json()
+        self.assertEqual(len(rows), assigned)
+        self.assertTrue(
+            all(row["instructor_id"] == instructor["id"] for row in rows)
+        )
+
     def test_register_and_database_login_work(self):
         username = f"register-{uuid.uuid4().hex[:8]}"
         response = self.client.post(
