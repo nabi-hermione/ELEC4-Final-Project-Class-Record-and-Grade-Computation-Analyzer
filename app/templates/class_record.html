@@ -27,6 +27,7 @@
 </div>
 {% endblock %}
 {% block scripts %}
+{% include "_requirements.html" %}
 <script>
 (() => {
     const { api, esc, num, gradePill, splitName, classPicker } = window.App;
@@ -45,7 +46,7 @@
     function rowHtml(s) {
         const inputs = FIELDS.map((f) => `<td class="num"><input class="input input-sm" type="number" min="0" max="100" step="0.01"
             name="${f}" value="${Number(s[f])}" aria-label="${f.replace("_", " ")} for ${esc(s.student_name)}"></td>`).join("");
-        return `<tr data-id="${s.id}"><td><b>${esc(splitName(s.student_name))}</b><small>${esc(s.student_username)}</small></td>
+        return `<tr data-id="${s.id}" data-remark="${esc(s.remark)}"><td><b>${esc(splitName(s.student_name))}</b><small>${esc(s.student_username)}</small></td>
             ${inputs}<td class="num strong" data-final>${s.remark === "INC" ? "—" : num(s.final_percentage)}</td><td data-grade>${gradeBadge(s)}</td>
             <td><select class="input input-sm" style="width:auto" aria-label="Remark for ${esc(s.student_name)}" data-mode>
                 <option value="auto">Auto</option>
@@ -81,6 +82,12 @@
         try {
             await api(`/api/scores/${tr.dataset.id}`, { method: "PUT", body });
             const fresh = (await api(`/api/scores?class_id=${classId}`)).find((s) => String(s.id) === tr.dataset.id);
+            if (!fresh || !tr.isConnected) return;
+            const changed = tr.dataset.remark !== fresh.remark;
+            tr.dataset.remark = fresh.remark;
+            if (changed && ["INC", "Failed"].includes(fresh.remark)) {
+                window.openRequirements(fresh.class_id, fresh);
+            }
             tr.querySelector("[data-final]").textContent = fresh.remark === "INC" ? "—" : num(fresh.final_percentage);
             tr.querySelector("[data-grade]").innerHTML = gradeBadge(fresh);
             show("success", fresh.remark === "INC" ? `Saved. ${fresh.student_name} is marked INC (Incomplete).` : `Saved. ${fresh.student_name} now has ${num(fresh.final_percentage)}% (grade ${num(fresh.grade)}).`);

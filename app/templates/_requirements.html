@@ -1,0 +1,89 @@
+<dialog id="notice" aria-labelledby="notice-heading" style="margin:auto;width:min(560px,94vw);max-height:90vh;padding:22px;border-radius:16px;border:1px solid var(--line);color:var(--ink);background:var(--card)">
+    <div class="card-head">
+        <div><span class="eyebrow">Student notification</span>
+            <h2 id="notice-heading">Requirements</h2>
+        </div>
+        <button type="button" class="btn btn-sm" id="notice-close">Close</button>
+    </div>
+    <p id="notice-name" style="margin-bottom:14px"></p>
+    <div id="notice-editor" class="field">
+        <label for="notice-text">Requirements or next steps</label>
+        <textarea class="input" id="notice-text" maxlength="2000" rows="5" style="resize:vertical;line-height:1.5" required></textarea>
+        <small class="hint">One item per line. Include the deadline and where to submit, if applicable. Closing discards this draft.</small>
+    </div>
+    <div id="notice-review" hidden>
+        <b id="notice-subject"></b>
+        <iframe sandbox title="Email preview" style="display:block;width:100%;height:40vh;border:1px solid var(--line);margin:12px 0;border-radius:10px"></iframe>
+    </div>
+    <p role="status" id="notice-info" style="margin:14px 0;overflow-wrap:anywhere"></p>
+    <div class="toolbar" style="justify-content:flex-end">
+        <button type="button" class="btn" id="notice-edit" hidden>Edit</button>
+        <button type="button" class="btn btn-primary" id="notice-action">Preview email</button>
+    </div>
+</dialog>
+<script>
+(() => {
+    const get = key => document.getElementById("notice-" + key);
+    const dialog = document.getElementById("notice");
+    const action = get("action"), edit = get("edit"), close = get("close"), text = get("text");
+    let record, preview;
+    function editing() {
+        preview = null;
+        get("editor").hidden = false;
+        get("review").hidden = edit.hidden = true;
+        action.hidden = false;
+        action.textContent = "Preview email";
+        get("info").textContent = "";
+        text.focus();
+    }
+    window.openRequirements = (classId, student) => {
+        if (dialog.open) return;
+        record = {class_id: Number(classId), student_id: student.student_id, remark: student.remark};
+        const inc = student.remark === "INC";
+        get("heading").textContent = inc ? "INC · Incomplete" : "Failed · Next steps";
+        get("name").textContent = student.student_name + " · " + student.class_code;
+        text.value = "";
+        text.placeholder = inc ? "Submit the missing final project via the class portal by [date]." :
+            "Schedule a consultation with your instructor by [date].";
+        dialog.showModal();
+        editing();
+    };
+    close.onclick = () => dialog.close();
+    dialog.oncancel = event => { if (action.disabled) event.preventDefault(); };
+    dialog.onclose = () => { text.value = ""; dialog.querySelector("iframe").srcdoc = ""; };
+    edit.onclick = editing;
+    action.onclick = async () => {
+        if (!text.value.trim()) {
+            get("info").textContent = "Enter at least one requirement or next step.";
+            text.focus();
+            return;
+        }
+        const sending = Boolean(preview);
+        action.disabled = close.disabled = edit.disabled = text.disabled = true;
+        get("info").textContent = sending ? "Sending…" : "Preparing preview…";
+        try {
+            const result = await window.App.api("/api/notifications/requirements", {
+                method: "POST", body: {...record, requirements: text.value, action: sending ? "send" : "preview"}
+            });
+            if (sending) {
+                get("info").textContent = "Brevo accepted the email for " + result.recipient + ".";
+                action.hidden = edit.hidden = true;
+            } else {
+                preview = result;
+                get("editor").hidden = true;
+                get("review").hidden = edit.hidden = false;
+                get("subject").textContent = result.subject;
+                dialog.querySelector("iframe").srcdoc = result.html;
+                get("info").textContent = result.reason || ("To: " + result.recipient);
+                action.textContent = "Send email";
+                action.hidden = Boolean(result.reason);
+            }
+        } catch (error) {
+            if (sending) editing();
+            get("info").textContent = error.message;
+        } finally {
+            action.disabled = close.disabled = edit.disabled = text.disabled = false;
+        }
+    };
+})();
+</script>
