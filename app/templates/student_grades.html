@@ -12,6 +12,13 @@
 <div class="card"><div class="state">No grades have been recorded for you yet.</div></div>
 {% endif %}
 {% for g in grades %}
+{% if g.remark == 'INC' %}
+<section class="card">
+    <div class="card-head"><h3>{{ g.class_name }} · {{ g.class_code }}</h3>
+        <span class="tag tag-warn">INC · Incomplete</span></div>
+    <p>Your final grade is pending. Contact your instructor about the remaining requirements.</p>
+</section>
+{% else %}
 <section class="grid-main">
     <div class="card">
         <div class="card-head"><div><h3>{{ g.class_name }}</h3><small>{{ g.class_code }}</small></div>
@@ -49,6 +56,7 @@
     </ol>
     <p class="hint" style="margin-top:8px">Quizzes are the class standing; when there are several quizzes, their average is used.</p>
 </section>
+{% endif %}
 {% endif %}
 {% endfor %}
 {% endblock %}

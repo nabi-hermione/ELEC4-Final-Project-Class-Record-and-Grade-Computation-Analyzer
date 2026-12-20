@@ -52,17 +52,22 @@
 
     async function load(classId) {
         $("error").innerHTML = "";
-        loadChart(classId);
         try {
+            $("chart").hidden = true;
             const s = await api(`/api/statistics/${classId}`);
+            if (s.graded) loadChart(classId);
+            else { $("chart-state").hidden = false; $("chart-state").textContent = "No completed grades yet."; }
             $("s-avg").innerHTML = `${num(s.average)}<i>%</i>`;
             $("s-sd").textContent = num(s.std_dev);
             $("s-range").textContent = `${num(s.highest, 1)} / ${num(s.lowest, 1)}`;
-            $("s-range-note").textContent = `${s.count} students`;
+            $("s-range-note").textContent = `${s.graded} graded of ${s.count}`;
             $("s-pass").innerHTML = `${num(s.pass_rate, 0)}<i>%</i>`;
-            $("s-pass-note").textContent = `${s.passed} passed · ${s.failed} failed`;
+            $("s-pass-note").textContent = `${s.passed} passed · ${s.failed} failed · ${s.inc} INC`;
+            if (!s.graded) {
+                for (const id of ["s-avg", "s-sd", "s-range", "s-pass"]) $(id).textContent = "—";
+            }
             $("bands").innerHTML = s.distribution.map((b) => `<tr><td>${esc(b.label)}</td>
-                <td class="num strong">${b.count}</td><td class="num">${num((b.count / s.count) * 100, 0)}%</td></tr>`).join("");
+                <td class="num strong">${b.count}</td><td class="num">${num((b.count / Math.max(s.graded, 1)) * 100, 0)}%</td></tr>`).join("");
         } catch (error) { $("error").innerHTML = `<div class="alert alert-error">${esc(error.message)}</div>`; }
     }
     classPicker($("class-select"), load).catch((e) => { $("error").innerHTML = `<div class="alert alert-error">${esc(e.message)}</div>`; });

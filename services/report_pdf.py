@@ -126,11 +126,12 @@ def build_grade_report(class_info, grades, statistics, generated=None):
         Spacer(1, 8),
     ]
 
+    graded = statistics.get("graded", statistics["count"])
     kpis = Table([[
-        _kpi("Students graded", str(statistics["count"]), f"{statistics['passed']} passed · {statistics['failed']} failed"),
-        _kpi("Class average", f"{statistics['average']:.2f}%", f"Std. dev. {statistics['std_dev']:.2f}"),
-        _kpi("Pass rate", f"{statistics['pass_rate']:.0f}%", "Passing mark is 75%"),
-        _kpi("Highest / lowest", f"{statistics['highest']:.1f} / {statistics['lowest']:.1f}", "Final percentage"),
+        _kpi("Graded / total", f"{graded} / {statistics['count']}", f"{statistics['passed']} passed · {statistics['failed']} failed · {statistics.get('inc', 0)} INC"),
+        _kpi("Class average", f"{statistics['average']:.2f}%", f"Std. dev. {statistics['std_dev']:.2f}") if graded else _kpi("Class average", "-", "No completed grades"),
+        _kpi("Pass rate", f"{statistics['pass_rate']:.0f}%", "Passing mark is 75%") if graded else _kpi("Pass rate", "-", "No completed grades"),
+        _kpi("Highest / lowest", f"{statistics['highest']:.1f} / {statistics['lowest']:.1f}", "Final percentage") if graded else _kpi("Highest / lowest", "-", "No completed grades"),
     ]], colWidths=[width / 4] * 4, hAlign="LEFT")
     kpis.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), CARD),
@@ -145,6 +146,8 @@ def build_grade_report(class_info, grades, statistics, generated=None):
 
     counts = {label: 0 for label in GRADES}
     for row in grades:
+        if row["remark"] == "INC":
+            continue
         label = f"{float(row['grade']):.2f}"
         counts[label] = counts.get(label, 0) + 1
     chart = Table([[Paragraph("Grade distribution", H2)], [GradeBars(counts, width - 20)]], colWidths=[width], hAlign="LEFT")
@@ -170,24 +173,25 @@ def build_grade_report(class_info, grades, statistics, generated=None):
     ordered = sorted(grades, key=lambda row: (row["student_name"].split(" ")[-1], row["student_name"]))
     for number, row in enumerate(ordered, 1):
         pill, failed = _pill(float(row["grade"]), row["remark"])
+        pending = row["remark"] == "INC"
         rows.append([
             str(number),
             Paragraph(f"<b>{row['student_name']}</b><br/><font size=7 color='#6a7369'>{row['student_username']}</font>", BODY),
             f"{float(row['midterm_percentage']):.2f}",
             f"{float(row['final_term_percentage']):.2f}",
-            f"{float(row['final_percentage']):.2f}",
-            pill,
+            "-" if pending else f"{float(row['final_percentage']):.2f}",
+            "-" if pending else pill,
             row["remark"],
         ])
         line = len(rows) - 1
         style.append(("BACKGROUND", (0, line), (-1, line), CARD))
-        style.append(("BACKGROUND", (5, line), (5, line), BAD_SOFT if failed else GOOD_SOFT))
-        style.append(("TEXTCOLOR", (6, line), (6, line), BAD_INK if failed else GOOD_INK))
+        style.append(("BACKGROUND", (5, line), (5, line), PAPER if pending else BAD_SOFT if failed else GOOD_SOFT))
+        style.append(("TEXTCOLOR", (6, line), (6, line), INK if pending else BAD_INK if failed else GOOD_INK))
         style.append(("FONTNAME", (4, line), (4, line), "Helvetica-Bold"))
     table = Table(rows, colWidths=[8 * mm, width - 102 * mm, 20 * mm, 22 * mm, 18 * mm, 16 * mm, 18 * mm], repeatRows=1, hAlign="LEFT")
     table.setStyle(TableStyle(style))
     story += [table, Spacer(1, 10), Paragraph(
-        "Grade scale: 1.00 to 3.00 passing, 5.00 failed. Term % = class standing, exam and project by the class weights; "
+        "Grade scale: 1.00 to 3.00 passing, 5.00 failed. INC = incomplete, excluded from statistics. Term % = class standing, exam and project by the class weights; "
         "final % = midterm and final term by the term weights.", SMALL)]
 
     doc.build(story, onFirstPage=lambda c, d: _page(c, d, class_info, generated),

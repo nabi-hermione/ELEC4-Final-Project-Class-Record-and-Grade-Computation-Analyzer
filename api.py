@@ -91,7 +91,7 @@ def _criteria_row(row):
     return result
 
 
-def _recompute_grade(class_id, student_id):
+def _recompute_grade(class_id, student_id, incomplete=None):
     """Compute the grade again from the score row, using the class's own criteria."""
     score_row = fetch_one(
         "SELECT * FROM scores WHERE class_id = ? AND student_id = ?",
@@ -119,10 +119,14 @@ def _recompute_grade(class_id, student_id):
     percentage = final_percentage(midterm, final_term, term_weights)
     grade = transmute(percentage)
     values = (round(midterm, 2), round(final_term, 2), round(percentage, 2), grade, remark(grade))
-    if fetch_one(
-        "SELECT id FROM grades WHERE class_id = ? AND student_id = ?",
+    previous = fetch_one(
+        "SELECT remark FROM grades WHERE class_id = ? AND student_id = ?",
         (class_id, student_id),
-    ):
+    )
+    # Reimports and weight changes must preserve an instructor's pending decision.
+    if incomplete is True or (incomplete is None and previous and previous["remark"] == "INC"):
+        values = (*values[:-1], "INC")
+    if previous:
         execute(
             """
             UPDATE grades SET midterm_percentage = ?, final_term_percentage = ?,
@@ -488,6 +492,8 @@ def score(score_id):
                 return _error(f"{field} must be a number from 0 to 100.", 400)
             if value < 0 or value > 100:
                 return _error(f"{field} must be a number from 0 to 100.", 400)
+    if "incomplete" in data and not isinstance(data["incomplete"], bool):
+        return _error("incomplete must be true or false.", 400)
     updates = {field: data.get(field, current[field]) for field in fields}
     execute(
         """
@@ -497,7 +503,7 @@ def score(score_id):
         """,
         tuple(updates[field] for field in fields) + (score_id,),
     )
-    _recompute_grade(current["class_id"], current["student_id"])
+    _recompute_grade(current["class_id"], current["student_id"], data.get("incomplete"))
     return jsonify(fetch_one("SELECT * FROM scores WHERE id = ?", (score_id,)))
 
 
@@ -629,7 +635,8 @@ def my_grades():
         """,
         (session.get("student_id"),),
     )
-    return jsonify(rows)
+    return jsonify([dict(row, grade=None, final_percentage=None) if row["remark"] == "INC"
+                    else row for row in rows])
 
 
 @api.route("/statistics/<int:class_id>", methods=["GET"])
@@ -646,20 +653,24 @@ def statistics(class_id):
 
 def _class_statistics(rows):
     """Average, spread and pass rate of a list of grade rows."""
+    total = len(rows)
+    rows = [row for row in rows if row["remark"] != "INC"]
     percentages = [float(row["final_percentage"]) for row in rows]
     passed = sum(row["remark"] == "Passed" for row in rows)
     count = len(rows)
-    mean = sum(percentages) / count
-    std_dev = (sum((value - mean) ** 2 for value in percentages) / count) ** 0.5
+    mean = sum(percentages) / max(count, 1)
+    std_dev = (sum((value - mean) ** 2 for value in percentages) / max(count, 1)) ** 0.5
     return {
-        "count": count,
-        "average": round(mean, 2),
-        "highest": round(max(percentages), 2),
-        "lowest": round(min(percentages), 2),
-        "std_dev": round(std_dev, 2),
+        "count": total,
+        "graded": count,
+        "inc": total - count,
+        "average": round(mean, 2) if count else None,
+        "highest": round(max(percentages), 2) if count else None,
+        "lowest": round(min(percentages), 2) if count else None,
+        "std_dev": round(std_dev, 2) if count else None,
         "passed": passed,
         "failed": count - passed,
-        "pass_rate": round(passed / count * 100, 2),
+        "pass_rate": round(passed / count * 100, 2) if count else None,
         "distribution": _grade_distribution([float(row["grade"]) for row in rows]),
     }
 
@@ -668,7 +679,7 @@ def _class_statistics(rows):
 @_role_required("instructor")
 def grade_chart(class_id):
     """Bar chart from QuickChart. A friendly JSON error if the service is down."""
-    rows = fetch_all("SELECT grade FROM grades WHERE class_id = ?", (class_id,))
+    rows = fetch_all("SELECT grade FROM grades WHERE class_id = ? AND remark <> 'INC'", (class_id,))
     if not rows:
         return _error("No grades found for this class.", 404)
     distribution = _grade_distribution([float(row["grade"]) for row in rows])
@@ -931,7 +942,10 @@ def report(class_id):
         ],
     )
     writer.writeheader()
-    writer.writerows(rows)
+    for row in rows:
+        if row["remark"] == "INC":
+            row = dict(row, grade="", final_percentage="")
+        writer.writerow(row)
     return Response(
         output.getvalue(),
         mimetype="text/csv",
@@ -988,6 +1002,9 @@ def send_grade_notices():
     sent, skipped, failed = [], [], []
     for row in rows:
         who = {"student_id": row["user_id"], "name": row["full_name"]}
+        if row["remark"] == "INC":
+            skipped.append({**who, "reason": "Incomplete grade"})
+            continue
         if not is_valid_email(row["email"]):
             skipped.append({**who, "reason": "No e-mail address"})
             continue

@@ -47,7 +47,7 @@
             <label class="visually-hidden" for="search">Search</label>
             <input id="search" class="input input-sm" type="search" placeholder="Search name or ID" style="width:220px">
             <label class="visually-hidden" for="remark">Remark</label>
-            <select id="remark" class="input input-sm" style="width:auto"><option value="">All remarks</option><option>Passed</option><option>Failed</option></select>
+            <select id="remark" class="input input-sm" style="width:auto"><option value="">All remarks</option><option>Passed</option><option>Failed</option><option value="INC">INC (Incomplete)</option></select>
         </div>
     </div>
     <div class="table-wrap">
@@ -79,20 +79,20 @@
             <td><b>${esc(splitName(g.student_name))}</b><small>${esc(g.student_username)}</small></td>
             <td data-label="E-mail"><div class="mail-cell">
                 <input class="input input-sm mail-input" type="email" data-id="${g.student_id}" value="${esc(g.student_email || "")}" placeholder="Add e-mail" aria-label="E-mail of ${esc(g.student_name)}">
-                <button class="btn btn-sm mail-one" type="button" data-id="${g.student_id}" title="Send this student their grade" ${mailOn && g.student_email ? "" : "disabled"}>{{ icon('mail', 14) }}<span class="visually-hidden">Send</span></button>
+                <button class="btn btn-sm mail-one" type="button" data-id="${g.student_id}" title="Send this student their grade" ${mailOn && g.remark !== "INC" && g.student_email ? "" : "disabled"}>{{ icon('mail', 14) }}<span class="visually-hidden">Send</span></button>
             </div></td>
             <td class="num" data-label="Midterm %">${num(g.midterm_percentage)}</td>
             <td class="num" data-label="Final term %">${num(g.final_term_percentage)}</td>
-            <td class="num strong" data-label="Final %">${num(g.final_percentage)}</td>
-            <td data-label="Grade">${gradePill(g.grade, g.remark)}</td>
-            <td data-label="Remark"><span class="tag ${g.remark === "Passed" ? "tag-good" : "tag-bad"}">${esc(g.remark)}</span></td></tr>`).join("")
+            <td class="num strong" data-label="Final %">${g.remark === "INC" ? "—" : num(g.final_percentage)}</td>
+            <td data-label="Grade">${g.remark === "INC" ? '<span class="tag tag-warn">INC</span>' : gradePill(g.grade, g.remark)}</td>
+            <td data-label="Remark"><span class="tag ${g.remark === "Passed" ? "tag-good" : g.remark === "INC" ? "tag-warn" : "tag-bad"}">${esc(g.remark)}</span></td></tr>`).join("")
             : `<tr><td colspan="7"><div class="state">No students match.</div></td></tr>`;
     }
 
     function summary(result) {
         const parts = [];
         if (result.sent.length) parts.push(`<b>Sent to ${result.sent.length}</b> student${result.sent.length === 1 ? "" : "s"}.`);
-        if (result.skipped.length) parts.push(`${result.skipped.length} skipped because they have no e-mail yet.`);
+        if (result.skipped.length) parts.push(`${result.skipped.length} skipped (INC or missing e-mail).`);
         if (result.failed.length) parts.push(`${result.failed.length} could not be sent: ${esc(result.failed[0].reason)}`);
         return parts.join(" ");
     }
@@ -110,13 +110,13 @@
     }
 
     function askSendAll() {
-        const ready = grades.filter((g) => g.student_email).length;
+        const ready = grades.filter((g) => g.student_email && g.remark !== "INC").length;
         if (!ready) {
-            panel("warn", "No student in this class has an e-mail yet. Type it in the E-mail column, or add an <code>email</code> column to your CSV upload.");
+            panel("warn", "No completed grade has an e-mail address yet. Type it in the E-mail column, or add an <code>email</code> column to your CSV upload.");
             return;
         }
         const missing = grades.length - ready;
-        panel("info", `Send each student their grade by e-mail? <b>${ready}</b> will get one${missing ? `, ${missing} have no e-mail and will be skipped` : ""}.`,
+        panel("info", `Send each student their grade by e-mail? <b>${ready}</b> will get one${missing ? `, ${missing} will be skipped (INC or missing e-mail)` : ""}.`,
             `<span class="mail-actions"><button class="btn btn-sm btn-primary" id="confirm-send" type="button">Send now</button>
             <button class="btn btn-sm" id="cancel-send" type="button">Cancel</button></span>`);
         $("confirm-send").addEventListener("click", () => send(null));
@@ -131,7 +131,7 @@
             const saved = await api(`/api/users/${input.dataset.id}`, { method: "PUT", body: { email: input.value } });
             student.student_email = saved.email;
             input.classList.remove("is-invalid");
-            input.nextElementSibling.disabled = !(mailOn && saved.email);
+            input.nextElementSibling.disabled = !(mailOn && student.remark !== "INC" && saved.email);
             panel("success", saved.email ? `Saved e-mail for ${esc(student.student_name)}.` : `Removed e-mail of ${esc(student.student_name)}.`);
         } catch (error) {
             input.classList.add("is-invalid");
