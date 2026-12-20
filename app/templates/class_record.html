@@ -14,14 +14,14 @@
 </div>
 <div id="message" aria-live="polite"></div>
 <div class="card">
-    <div class="card-head"><div><h3>Scores (0 to 100)</h3><small>Quizzes = class standing. Click Save on a row after editing.</small></div></div>
+    <div class="card-head"><div><h3>Scores (0 to 100)</h3><small>Auto uses the computed grade. Select INC for pending requirements, then Save. Return to Auto once complete.</small></div></div>
     <div class="table-wrap">
         <table class="table">
             <thead>
-                <tr><th rowspan="2">Student</th><th colspan="3" style="text-align:center">Midterm</th><th colspan="3" style="text-align:center">Final term</th><th rowspan="2" class="num">Final %</th><th rowspan="2">Grade</th><th rowspan="2"></th></tr>
+                <tr><th rowspan="2">Student</th><th colspan="3" style="text-align:center">Midterm</th><th colspan="3" style="text-align:center">Final term</th><th rowspan="2" class="num">Final %</th><th rowspan="2">Grade</th><th rowspan="2">Remark</th><th rowspan="2"></th></tr>
                 <tr><th class="num">Quizzes</th><th class="num">Exam</th><th class="num">Project</th><th class="num">Quizzes</th><th class="num">Exam</th><th class="num">Project</th></tr>
             </thead>
-            <tbody id="rows"><tr><td colspan="10"><div class="state"><span class="spinner"></span> Loading…</div></td></tr></tbody>
+            <tbody id="rows"><tr><td colspan="11"><div class="state"><span class="spinner"></span> Loading…</div></td></tr></tbody>
         </table>
     </div>
 </div>
@@ -38,11 +38,19 @@
         $("message").innerHTML = `<div class="alert alert-${kind}">${esc(text)}</div>`;
     }
 
+    function gradeBadge(s) {
+        return s.remark === "INC" ? '<span class="tag tag-warn">INC</span>' : gradePill(s.grade, s.remark);
+    }
+
     function rowHtml(s) {
         const inputs = FIELDS.map((f) => `<td class="num"><input class="input input-sm" type="number" min="0" max="100" step="0.01"
             name="${f}" value="${Number(s[f])}" aria-label="${f.replace("_", " ")} for ${esc(s.student_name)}"></td>`).join("");
         return `<tr data-id="${s.id}"><td><b>${esc(splitName(s.student_name))}</b><small>${esc(s.student_username)}</small></td>
-            ${inputs}<td class="num strong" data-final>${num(s.final_percentage)}</td><td data-grade>${gradePill(s.grade, s.remark)}</td>
+            ${inputs}<td class="num strong" data-final>${s.remark === "INC" ? "—" : num(s.final_percentage)}</td><td data-grade>${gradeBadge(s)}</td>
+            <td><select class="input input-sm" style="width:auto" aria-label="Remark for ${esc(s.student_name)}" data-mode>
+                <option value="auto">Auto</option>
+                <option value="inc" ${s.remark === "INC" ? "selected" : ""}>INC</option>
+            </select></td>
             <td><button class="btn btn-sm" type="button" data-save>Save</button></td></tr>`;
     }
 
@@ -52,7 +60,7 @@
         try {
             const rows = await api(`/api/scores?class_id=${id}`);
             $("rows").innerHTML = rows.length ? rows.map(rowHtml).join("")
-                : `<tr><td colspan="10"><div class="state">No scores for this class yet. Use CSV Upload or the API to add some.</div></td></tr>`;
+                : `<tr><td colspan="11"><div class="state">No scores for this class yet. Use CSV Upload or the API to add some.</div></td></tr>`;
         } catch (error) { show("error", error.message); }
     }
 
@@ -60,7 +68,7 @@
         const button = event.target.closest("[data-save]");
         if (!button) return;
         const tr = button.closest("tr");
-        const body = {};
+        const body = { incomplete: tr.querySelector("[data-mode]").value === "inc" };
         for (const input of tr.querySelectorAll("input")) {
             const value = Number(input.value);
             if (input.value === "" || Number.isNaN(value) || value < 0 || value > 100) {
@@ -73,9 +81,9 @@
         try {
             await api(`/api/scores/${tr.dataset.id}`, { method: "PUT", body });
             const fresh = (await api(`/api/scores?class_id=${classId}`)).find((s) => String(s.id) === tr.dataset.id);
-            tr.querySelector("[data-final]").textContent = num(fresh.final_percentage);
-            tr.querySelector("[data-grade]").innerHTML = gradePill(fresh.grade, fresh.remark);
-            show("success", `Saved. ${fresh.student_name} now has ${num(fresh.final_percentage)}% (grade ${num(fresh.grade)}).`);
+            tr.querySelector("[data-final]").textContent = fresh.remark === "INC" ? "—" : num(fresh.final_percentage);
+            tr.querySelector("[data-grade]").innerHTML = gradeBadge(fresh);
+            show("success", fresh.remark === "INC" ? `Saved. ${fresh.student_name} is marked INC (Incomplete).` : `Saved. ${fresh.student_name} now has ${num(fresh.final_percentage)}% (grade ${num(fresh.grade)}).`);
         } catch (error) {
             show("error", error.message);
         } finally {

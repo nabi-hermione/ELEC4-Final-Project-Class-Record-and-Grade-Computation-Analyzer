@@ -16,7 +16,7 @@
 <div id="error"></div>
 
 <section class="kpis" aria-label="Class summary">
-    <div class="kpi"><span>Students graded</span><b id="k-count">—</b><small id="k-count-note">&nbsp;</small></div>
+    <div class="kpi"><span>Students</span><b id="k-count">—</b><small id="k-count-note">&nbsp;</small></div>
     <div class="kpi"><span>Class average</span><b id="k-avg">—</b><small id="k-avg-note">&nbsp;</small></div>
     <div class="kpi"><span>Pass rate</span><b id="k-pass">—</b><small id="k-pass-note">&nbsp;</small><div class="meter"><div id="k-meter" style="width:0"></div></div></div>
     <div class="kpi"><span>Highest</span><b id="k-high">—</b><small id="k-high-note">&nbsp;</small></div>
@@ -56,8 +56,8 @@
         return `<tr><td><b>${esc(splitName(g.student_name))}</b><small>${esc(g.student_username)} · ${esc(g.class_code)}</small></td>
             <td class="num" data-label="Midterm">${num(g.midterm_percentage, 1)}</td>
             <td class="num" data-label="Final term">${num(g.final_term_percentage, 1)}</td>
-            <td class="num strong" data-label="Final %">${num(g.final_percentage)}</td>
-            <td data-label="Grade">${gradePill(g.grade, g.remark)}</td></tr>`;
+            <td class="num strong" data-label="Final %">${g.remark === "INC" ? "—" : num(g.final_percentage)}</td>
+            <td data-label="Grade">${g.remark === "INC" ? '<span class="tag tag-warn">INC</span>' : gradePill(g.grade, g.remark)}</td></tr>`;
     }
 
     function bars(grades) {
@@ -96,21 +96,25 @@
                 api(`/api/statistics/${classId}`),
                 api(`/api/grades?class_id=${classId}`),
             ]);
-            const sorted = [...grades].sort((a, b) => b.final_percentage - a.final_percentage);
+            const sorted = grades.filter(g => g.remark !== "INC").sort((a, b) => b.final_percentage - a.final_percentage);
             const best = sorted[0];
             $("k-count").textContent = stats.count;
-            $("k-count-note").textContent = `${stats.passed} passed · ${stats.failed} failed`;
+            $("k-count-note").textContent = `${stats.passed} passed · ${stats.failed} failed · ${stats.inc} INC`;
             $("k-avg").innerHTML = `${num(stats.average, 1)}<i>%</i>`;
             $("k-avg-note").textContent = `Std. dev. ${num(stats.std_dev)} · lowest ${num(stats.lowest)}`;
             $("k-pass").innerHTML = `${Math.round(stats.pass_rate)}<i>%</i>`;
-            $("k-pass-note").textContent = `${stats.passed} of ${stats.count} students`;
+            $("k-pass-note").textContent = `${stats.passed} of ${stats.graded} graded`;
             $("k-meter").style.width = `${stats.pass_rate}%`;
             $("k-high").textContent = num(stats.highest);
             $("k-high-note").textContent = best ? `${best.student_name} · grade ${num(best.grade)}` : "";
-            bars(grades);
-            $("top").innerHTML = sorted.slice(0, 5).map(row).join("");
-            const risk = sorted.filter((g) => g.remark !== "Passed").reverse();
-            $("risk-note").textContent = `${risk.length} below the passing mark`;
+            if (!stats.graded) {
+                for (const id of ["k-avg", "k-pass", "k-high"]) $(id).textContent = "—";
+                $("k-avg-note").textContent = "No completed grades";
+            }
+            bars(sorted);
+            $("top").innerHTML = sorted.slice(0, 5).map(row).join("") || '<tr><td colspan="5">No completed grades yet.</td></tr>';
+            const risk = grades.filter((g) => g.remark !== "Passed").reverse();
+            $("risk-note").textContent = `${stats.failed} failed · ${stats.inc} incomplete`;
             $("risk").innerHTML = risk.length ? risk.map(row).join("")
                 : `<tr><td colspan="5"><div class="state">Everyone in this class is passing.</div></td></tr>`;
         } catch (error) {
