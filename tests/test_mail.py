@@ -3,8 +3,8 @@ import os
 import unittest
 from unittest.mock import MagicMock, patch
 
+from tests._test_environment import app
 from database import execute, fetch_all, fetch_one
-from server import app
 from services.mailer import BREVO_URL, grade_notice_html, is_valid_email
 
 BREVO_ENV = {"BREVO_API_KEY": "test-key", "MAIL_FROM_EMAIL": "grades@example.com", "MAIL_FROM_NAME": "CPE Grades"}

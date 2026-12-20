@@ -1,7 +1,7 @@
 """Local tests only. No Brevo request or student record changes."""
 import unittest
 from unittest.mock import patch
-from server import app
+from tests._test_environment import app
 
 
 class TestRequirements(unittest.TestCase):

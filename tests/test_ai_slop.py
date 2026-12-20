@@ -16,11 +16,11 @@ import uuid
 from functools import partial
 from unittest.mock import patch
 
+from tests._test_environment import app
 from database import execute, fetch_one
 from pipeline.clean import CleanStage
 from pipeline.run import run_pipeline
 from pipeline.validate import ValidateStage
-from server import app
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
