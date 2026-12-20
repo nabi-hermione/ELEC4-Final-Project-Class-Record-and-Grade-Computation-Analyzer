@@ -106,7 +106,6 @@ In CPE412-4A, 18 students passed, 6 failed and 1 received INC. The pass rate is 
 |---|---|
 | ![Dashboard with class results](docs/screenshots/dashboard-desktop.png) | ![Three steps above the CSV file picker](docs/screenshots/upload-desktop.png) |
 
-
 | Login | Dashboard | Class Record | My Grades |
 |---|---|---|---|
 | ![Login](docs/screenshots/login-phone.png) | ![Dashboard](docs/screenshots/dashboard-phone.png) | ![Class Record](docs/screenshots/class-record-phone.png) | ![My Grades](docs/screenshots/my-grades-phone.png) |
