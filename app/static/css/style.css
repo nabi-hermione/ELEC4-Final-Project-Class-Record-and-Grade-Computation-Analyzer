@@ -341,7 +341,15 @@ a.tag { text-decoration: none; }
 }
 @media (max-width: 860px) { .chips { display: none; } }
 
-.howto { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 6px; font-size: .92rem; }
+.csv-upload { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.csv-upload .card-head { flex-wrap: wrap; gap: 12px; }
+.csv-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; list-style: none; counter-reset: step; padding: 0; margin: 0 0 14px; }
+.csv-steps li { position: relative; background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 14px 50px; font-size: .88rem; line-height: 1.5; }
+.csv-steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 12px; top: 12px; border-radius: 50%; width: 28px; line-height: 28px; text-align: center; background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+.csv-steps strong { display: block; margin-bottom: 4px; font-size: .96rem; }
+.csv-upload summary { cursor: pointer; color: var(--accent-ink); font-weight: 600; font-size: .9rem; padding: 6px 0; }
+.csv-upload #file-name { overflow-wrap: anywhere; }
+.csv-upload .dropzone:has(+ input:focus-visible) { outline: 2px solid var(--accent); }
 .colguide td { vertical-align: top; font-size: .88rem; }
 .colguide td:first-child { white-space: nowrap; }
 .colguide td:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }

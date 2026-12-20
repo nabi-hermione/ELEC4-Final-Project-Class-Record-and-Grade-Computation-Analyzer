@@ -6,17 +6,49 @@
     <div>
         <span class="eyebrow">Import scores</span>
         <h1>CSV Upload</h1>
-        <p class="lead">The file is sent to the server and goes through the full pipeline. Bad rows are rejected with a reason.</p>
+        <p class="lead">Upload student scores to calculate grades and review any skipped rows.</p>
     </div>
 </div>
 <div id="message" aria-live="polite"></div>
-<section class="grid-main">
+<section class="csv-upload">
+    <div class="card">
+        <div class="card-head">
+            <div><h3>How to prepare your file</h3></div>
+            <a class="btn btn-sm" style="white-space:nowrap" href="{{ url_for('upload_sample') }}" download>{{ icon('download', 15) }} Download template</a>
+        </div>
+        <ol class="csv-steps">
+            <li><strong>Open the template</strong>Download the CSV and open it in Excel or Google Sheets. Keep the column names unchanged.</li>
+            <li><strong>Enter student scores</strong>Use one row per student and a unique ID. Enter scores from 0 to 100. Separate quiz scores with a semicolon, like <code>78;75;85</code>.</li>
+            <li><strong>Save as CSV</strong>In Excel, choose CSV (Comma delimited). In Google Sheets, choose File → Download → Comma-separated values.</li>
+        </ol>
+        <details>
+            <summary>View column names and examples</summary>
+            <div class="table-wrap">
+                <table class="table colguide">
+                    <thead><tr><th>Column</th><th>What to put</th><th>Example</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>student_id</code></td><td>Student number. Each must be unique.</td><td>2022-0001</td></tr>
+                        <tr><td><code>last_name</code><br><code>first_name</code></td><td>Student's name</td><td>Dela Cruz<br>Juan</td></tr>
+                        <tr><td><code>section</code></td><td>Course and section</td><td>BSCPE-4A</td></tr>
+                        <tr><td><code>mid_quizzes</code></td><td>Midterm quiz scores. For several quizzes, separate them with a semicolon. The system takes the average.</td><td>78;75;85<br><small>average 79.33</small></td></tr>
+                        <tr><td><code>mid_exam</code></td><td>Midterm exam score</td><td>80</td></tr>
+                        <tr><td><code>mid_project</code></td><td>Midterm project score</td><td>81</td></tr>
+                        <tr><td><code>fin_quizzes</code></td><td>Final term quiz scores, same as midterm</td><td>76;75;75</td></tr>
+                        <tr><td><code>fin_exam</code></td><td>Final exam score</td><td>74</td></tr>
+                        <tr><td><code>fin_project</code></td><td>Final project score</td><td>80</td></tr>
+                        <tr><td><code>email</code> <small>optional</small></td><td>Student's e-mail, used to send their grade. Can be left blank or left out.</td><td>juan@gmail.com</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="hint" style="margin:12px 0 0">A row is skipped, with the reason shown after upload, if a required field is blank, a score is not a number, or outside 0 to 100. If a student ID appears twice, only the first row is kept.</p>
+        </details>
+    </div>
     <form class="card" id="form">
-        <div class="card-head"><div><h3>Choose a file</h3><small>.csv only, up to 2 MB</small></div></div>
+        <div class="card-head"><div><h3>Choose a file</h3></div></div>
         <label class="dropzone" id="drop" for="file">
             {{ icon('upload', 28) }}
             <b id="file-name">Drop a CSV here or click to choose</b>
-            <span class="hint">Use the template on the right</span>
+            <span class="hint">CSV only · Up to 2 MB</span>
         </label>
         <input class="visually-hidden" type="file" id="file" name="file" accept=".csv,text/csv">
         <div class="field" style="margin-top:14px">
@@ -26,35 +58,6 @@
         </div>
         <div class="toolbar" style="margin-top:16px"><button class="btn btn-primary" id="send" type="submit" disabled>{{ icon('play', 16) }} Upload and run pipeline</button></div>
     </form>
-    <div class="card">
-        <div class="card-head">
-            <div><h3>How to prepare your file</h3><small>One row per student. Scores are from 0 to 100.</small></div>
-            <a class="btn btn-sm" style="white-space:nowrap" href="{{ url_for('upload_sample') }}" download>{{ icon('download', 15) }} Download template</a>
-        </div>
-        <ol class="howto">
-            <li>Download the template and open it in Excel or Google Sheets.</li>
-            <li>Keep the first row (the column names) as it is. Fill in one student per row.</li>
-            <li>Save it as <b>CSV (Comma delimited)</b>, then upload it here.</li>
-        </ol>
-        <div class="table-wrap">
-            <table class="table colguide">
-                <thead><tr><th>Column</th><th>What to put</th><th>Example</th></tr></thead>
-                <tbody>
-                    <tr><td><code>student_id</code></td><td>Student number. Each must be unique.</td><td>2022-0001</td></tr>
-                    <tr><td><code>last_name</code><br><code>first_name</code></td><td>Student's name</td><td>Dela Cruz<br>Juan</td></tr>
-                    <tr><td><code>section</code></td><td>Course and section</td><td>BSCPE-4A</td></tr>
-                    <tr><td><code>mid_quizzes</code></td><td>Midterm quiz scores. For several quizzes, separate them with a semicolon. The system takes the average.</td><td>78;75;85<br><small>average 79.33</small></td></tr>
-                    <tr><td><code>mid_exam</code></td><td>Midterm exam score</td><td>80</td></tr>
-                    <tr><td><code>mid_project</code></td><td>Midterm project score</td><td>81</td></tr>
-                    <tr><td><code>fin_quizzes</code></td><td>Final term quiz scores, same as midterm</td><td>76;75;75</td></tr>
-                    <tr><td><code>fin_exam</code></td><td>Final exam score</td><td>74</td></tr>
-                    <tr><td><code>fin_project</code></td><td>Final project score</td><td>80</td></tr>
-                    <tr><td><code>email</code> <small>optional</small></td><td>Student's e-mail, used to send their grade. Can be left blank or left out.</td><td>juan@gmail.com</td></tr>
-                </tbody>
-            </table>
-        </div>
-        <p class="hint" style="margin:12px 0 0">A row is skipped, with the reason shown after upload, if a field is blank, a score is not a number, or outside 0 to 100. If a student ID appears twice, only the first row is kept.</p>
-    </div>
 </section>
 <section id="result" class="hidden" style="display:flex;flex-direction:column;gap:16px">
     <div class="kpis">
