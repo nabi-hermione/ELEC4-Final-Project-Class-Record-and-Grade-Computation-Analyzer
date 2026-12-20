@@ -6,7 +6,7 @@ A web system where instructors upload class scores, the system computes weighted
 - **Architecture page:** `/architecture` on the live site, or open [docs/architecture.html](docs/architecture.html)
 - **AI slop comparison page:** `/compare` on the live site
 
-Instructors import a scores CSV, set the grading criteria, and get each student's midterm, final term and final grade with the Passed/Failed remark, class statistics, a grade distribution chart, CSV and PDF grade reports, and grade notices by e-mail. The project is built with **Python and Flask**, stores records in **PostgreSQL** (SQLite when run locally), and is deployed on **Render**.
+Instructors import scores, set grading criteria and review grades, class statistics and CSV or PDF reports. The system calculates Passed or Failed. Instructors can mark a record INC (Incomplete) while requirements are pending and send individual instructions by e-mail. The project is built with **Python and Flask**, stores records in **PostgreSQL** (SQLite when run locally), and is deployed on **Render**.
 
 ---
 ### Problem Statement
@@ -21,17 +21,17 @@ This project gives instructors one place to import scores, compute grades with f
 
 - Import scores from a CSV file and reject bad rows with a clear reason (missing fields, scores outside 0 to 100, duplicate student IDs).
 - Let the instructor set the component weights (class standing, exam, project) and the term weights (midterm, final term) for each class.
-- Compute each term grade, the final percentage, the transmuted grade (1.00 to 5.00) and the remark automatically.
+- Compute term grades, the final percentage and the transmuted grade (1.00 to 5.00). Allow instructors to mark a grade INC without losing scores.
 - Show class statistics: average, highest, lowest, standard deviation, pass rate and grade distribution.
 - Export the class grade report to CSV and to a PDF in the same look as the pages.
-- Send each student their grade by e-mail.
+- E-mail passing grades and send individual requirements or next steps to students with INC or Failed remarks.
 
 ### Intended Users
 
 | User | What they do |
 |---|---|
 | **Instructor** | Uploads scores, edits the class record, sets the grading criteria, views grades and statistics, exports CSV and PDF reports, e-mails grades, runs the pipeline |
-| **Student** | Signs in with their student ID and sees only their own grades, with a step-by-step breakdown of how each grade was computed |
+| **Student** | Signs in with their student ID to view their own grade breakdown or an INC notice while the final grade is pending |
 
 ---
 
@@ -39,16 +39,17 @@ This project gives instructors one place to import scores, compute grades with f
 
 | # | Feature | Where |
 |---|---|---|
-| 1 | **CSV upload** that runs the full pipeline on the server, saves the scores to a chosen class, lists skipped rows with the reason, and offers a ready-to-fill template | CSV Upload page |
-| 2 | **Class record** with inline score editing; the grade is recomputed when a score changes | Class Record page |
+| 1 | **CSV upload** with a three-step guide, downloadable template and expandable column examples above the file picker. The server computes grades, lists skipped rows with reasons and can save scores to a class. | CSV Upload page |
+| 2 | **Class record** with editable scores and an Auto or INC selector for each student | Class Record page |
 | 3 | **Grading criteria** per class (weights must add up to 100) and the transmutation table; changing the weights recomputes every grade in the class | Grading Criteria page |
-| 4 | **Grade computation**: term grades, final percentage, transmuted grade and Passed/Failed | Grades page, Dashboard |
+| 4 | **Grade computation** with Passed, Failed and INC filters | Grades page, Dashboard |
 | 5 | **Class statistics** and a **grade distribution chart** (QuickChart), with a "Chart unavailable" message when the API is down | Statistics page, Dashboard |
 | 6 | **Grade report** download as CSV and as a PDF in the same theme | Dashboard, Grades page |
-| 7 | **Grade notice e-mail** to students (Brevo), for one student or the whole class; students without an e-mail are skipped | Grades page, student's inbox |
+| 7 | **Grade notices** through Brevo. Send passing grades individually or in bulk. Preview a personalized notice for each INC or Failed student. | Class Record, Grades page |
 | 8 | **Pipeline page** with the last run: each stage, records in and out, run time, rejected rows, and a Run button | Pipeline page (from the Dashboard) |
 | 9 | **My grades** for students: their own grades only, with "How your grade was computed" | Student page |
 | 10 | **Login and register** with clear error messages; each role only sees its own pages | All pages |
+| 11 | **Client-side pagination** with Previous, Next, row range and page count. Choose 10 (default), 25 or 50 rows. | Class Record, Grades, Dashboard (Needs attention), CSV Upload (computed and skipped rows), Pipeline errors |
 
 Every page shows a loading message, an error message and an empty message ("No students match."). Pages work on a phone, in light and dark mode, and with the keyboard.
 
@@ -76,19 +77,44 @@ Every page shows a loading message, an error message and an empty message ("No s
 
 > **Note:** The weights are sample values. Each instructor sets their own on the Grading Criteria page; the final percentage is rounded half up before it is transmuted.
 
+### Incomplete grades and class statistics
+
+In **Class Record**, choose **INC** and click **Save** to keep a student's scores while their final grade is pending. A zero is a valid score. A missing required CSV value causes the row to be skipped. Neither automatically assigns INC.
+
+When the student completes the work, update the scores, select **Auto** and save. The system recalculates Passed or Failed using the class criteria. Changing weights or reimporting scores preserves an existing INC designation.
+
+- **My Grades** shows a pending notice for INC. CSV and PDF reports show INC and withhold the final percentage and numeric grade.
+- **Dashboard and Statistics** count INC separately. Averages, rankings, grade distribution and pass rate use completed grades only. For example, 8 Passed, 2 Failed and 2 INC give a pass rate of 8 / 10 = 80%.
+- **Grades** resets to the first page when the search or remark filter changes.
+
+### Sending grade notices
+
+1. Save a change to INC or Failed in **Class Record** to open the notification form. For an existing or imported record, open **Grades** and select **Notify** beside the student.
+2. Enter one requirement or next step per line. Include a deadline and submission instructions when applicable. Closing the form discards the draft.
+3. Select **Preview email**. Check the class, recipient and message. INC notices omit the numeric grade. Failed notices include it.
+4. The assigned instructor selects **Send email** to submit the notice to Brevo. Saving a grade alone sends no e-mail. Preview works without Brevo credentials. Sending requires a valid student address and configured sender.
+
+**Email passed grades** covers the entire selected class regardless of the current page or filter. It skips INC and Failed records and students without a valid e-mail address.
+
+---
+
 ### Screenshots
 
-| Dashboard (desktop) | Dashboard (phone) |
-|---|---|
-| ![Dashboard on desktop](docs/screenshots/dashboard-desktop.png) | ![Dashboard on a phone](docs/screenshots/dashboard-phone.png) |
+In CPE412-4A, 18 students passed, 6 failed and 1 received INC. The pass rate is 75% (18 of 24 completed grades).
 
-| CSV upload with skipped rows | Grades with the e-mail column |
+| Dashboard | CSV upload guide |
 |---|---|
-| ![CSV upload page after an upload](docs/screenshots/upload-desktop.png) | ![Grades page](docs/screenshots/grades-desktop.png) |
+| ![Dashboard with class results](docs/screenshots/dashboard-desktop.png) | ![Three steps above the CSV file picker](docs/screenshots/upload-desktop.png) |
 
-| Class record | Student's grade page |
+[Mobile layout demo with sample data (460 px)](docs/screenshots/dashboard-phone.png)
+
+| Class Record | Grades |
 |---|---|
-| ![Class record page](docs/screenshots/class-record-desktop.png) | ![Student grade page](docs/screenshots/my-grades-desktop.png) |
+| ![Auto and INC selectors with pagination](docs/screenshots/class-record-desktop.png) | ![Grade filters, Notify actions and pagination](docs/screenshots/grades-desktop.png) |
+
+| Student view | Statistics |
+|---|---|
+| ![Pending grade for a student with INC](docs/screenshots/my-grades-desktop.png) | ![QuickChart grade distribution and student counts](docs/screenshots/statistics-desktop.png) |
 
 ---
 
@@ -196,19 +222,20 @@ All endpoints return JSON. Errors look like `{ "error": "Friendly message" }`. E
 | GET · POST | `/api/classes` | List classes / create a class (`code`, `name`, `instructor_id`) | Instructor |
 | GET · PUT · DELETE | `/api/classes/<id>` | Read, edit or delete a class | Instructor |
 | GET · POST | `/api/scores?class_id=` | List or add score rows (six scores, each 0 to 100) | Instructor |
-| GET · PUT · DELETE | `/api/scores/<id>` | Read, edit or delete a score row; the grade is recomputed | Instructor |
+| GET · PUT · DELETE | `/api/scores/<id>` | Read, edit or delete scores. PUT accepts `incomplete: true` for INC or `false` for Auto. Omitting the flag preserves the current mode. | Instructor |
 | GET · POST | `/api/grading-criteria` | List or create criteria (`class_id`, `weights`, `term_weights`) | Instructor |
 | GET · PUT · DELETE | `/api/grading-criteria/<id>` | Read, edit or delete criteria; weights must add up to 100; every grade in the class is recomputed | Instructor |
 | GET | `/api/grades?class_id=` | Computed grades of a class | Instructor |
 | GET | `/api/grades/my` | The signed-in student's grades | Student |
-| GET | `/api/statistics/<class_id>` | Class statistics (count, average, highest, lowest, standard deviation, pass rate, distribution) | Instructor |
+| GET | `/api/statistics/<class_id>` | Total enrollment in the grade list (`count`), completed grades (`graded`), `inc`, passed, failed and distribution. Summary metrics are null if all grades are pending. | Instructor |
 | GET | `/api/charts/grade-distribution/<class_id>.png` | Grade chart image from QuickChart; `503` with a friendly error when it is down | Instructor |
 | GET | `/api/pipeline/runs/latest` | Last pipeline run: each stage, records in and out, rejected rows | Instructor |
 | POST | `/api/pipeline/runs` | Run the pipeline on `data/raw/scores.csv` | Instructor |
 | POST | `/api/pipeline/upload` | Upload a CSV (`file`, optional `class_id`), run the pipeline and save the scores | Instructor |
 | GET | `/api/reports/<class_id>.csv` · `/api/reports/<class_id>.pdf` | Grade report CSV download / PDF download | Instructor |
 | GET | `/api/notifications/status` | Whether grade e-mails are set up | Instructor |
-| POST | `/api/notifications/grades` | E-mail students their grade (`class_id`, optional `student_ids`) | Instructor |
+| POST | `/api/notifications/grades` | E-mail passing grades for `class_id`, optionally limited to `student_ids` | Instructor |
+| POST | `/api/notifications/requirements` | Provide `class_id`, `student_id`, `remark` (INC or Failed), `requirements` (1–2,000 characters) and `action` (preview or send). Preview first, then send the same details in the same session. | Assigned instructor |
 
 ---
 
@@ -225,15 +252,23 @@ How each service is written: `requests` with a timeout (QuickChart 5 seconds, Br
 
 > Brevo only sends from a sender address verified in Brevo (**Senders, domains & IPs**). Mail from a free address or an unauthenticated school domain may land in Spam.
 
+### Requirements and e-mail previews
+
+[Open the instructor’s requirements form](docs/screenshots/email-requirements.png). These examples use preview mode with Brevo sending disabled.
+
+| INC notice | Failed notice |
+|---|---|
+| ![Requirements for an incomplete grade](docs/screenshots/email-preview.png) | ![Failed grade and consultation steps](docs/screenshots/email-failed-preview.png) |
+
+### Received INC notice
+
+This separate Gmail example shows the message delivered to a student, including the missing work, deadline and instructor contact.
+
+![Received INC email with the final project, Laboratory Activity 5 and submission deadline](docs/screenshots/grade-email.png)
+
 ### Payments
 
 - CS-01 does not collect money, so no payment provider is used.
-
-Proof screenshots of the Brevo grade e-mail:
-
-| Grades page after sending | The e-mail the student gets |
-|---|---|
-| ![Grades page with the sent message](docs/screenshots/grades-desktop.png) | ![Grade notice e-mail](docs/screenshots/grade-email.png) |
 
 ---
 
@@ -277,7 +312,7 @@ Then open http://127.0.0.1:8080 (always through the server, not by double-clicki
 | `DATABASE_URL` | PostgreSQL URL; blank locally uses SQLite | Render's Internal Database URL |
 | `DATABASE_PATH` | SQLite file (local) | `data/class_record.db` |
 | `SEED_RESET` | `true` for one deploy wipes the tables and seeds again | `false` |
-| `BREVO_API_KEY` | Brevo API key for grade e-mails (without it, no e-mail is sent and the button is off) | from Brevo: SMTP & API → API keys |
+| `BREVO_API_KEY` | Brevo API key for grade e-mails (required to send, optional for preview) | from Brevo: SMTP & API → API keys |
 | `MAIL_FROM_EMAIL` | Sender, verified in Brevo | `grades@example.com` |
 | `MAIL_FROM_NAME` | Sender name students see | `Class Record` |
 | `HOST`, `PORT` | Where `python app.py` listens (optional) | `127.0.0.1`, `8080` |
@@ -321,6 +356,14 @@ python -m scripts.seed
 
 ## Testing
 
+Use a disposable database for integration tests because they write records. In Windows Command Prompt, the following command runs the suite against a temporary SQLite database for this process only.
+
+```bat
+python -c "import os,tempfile,unittest; d=tempfile.TemporaryDirectory(); os.environ.update(DATABASE_URL='',DATABASE_PATH=os.path.join(d.name,'test.db'),SEED_RESET='false'); unittest.main(module=None,argv=['unittest','discover','-s','tests','-v'])"
+```
+
+If your environment already uses a test database, run the standard command below.
+
 ```bat
 python -m unittest discover -s tests -v
 ```
@@ -331,21 +374,20 @@ Save the output:
 python -m unittest discover -s tests -v 2> docs\test-results.txt
 ```
 
-What the tests cover (88 tests, all passing):
+**Automated test suite:** 98 tests passed using SQLite and mocked external services.
+
+![Terminal showing 98 tests passed](docs/screenshots/test-results.png)
 
 - `tests/test_pipeline.py`: every stage with a positive, negative and boundary case; each stage's overridden `run()` and the base class; the full pipeline run; `assertRaises` for `DataSourceError`, `MissingFieldError` and `InvalidScoreError`.
 - `tests/test_grades.py`: every row of the transmutation table, the 74.5 boundary, Passed/Failed/INC, known scores giving a known grade, custom weights, recursion, class statistics, `assertRaises` for `InvalidWeightError`.
 - `tests/test_api.py`: the API through the Flask test client: status codes and JSON, roles, bad input, duplicate users, criteria recomputing grades, CSV upload saving to a class, skipped and duplicate rows, CSV and PDF reports, seed counts.
 - `tests/test_web_auth.py`: login, logout, roles, CSRF, students seeing only their own grade, public pages, the CSV template download.
 - `tests/test_mail.py`: Brevo with `requests.post` **mocked**: sent, skipped, one student only, Brevo error, bad requests, saving an e-mail, HTML escaping.
+- `tests/test_requirements.py`: seven tests for INC and Failed notices, matching previews to recipients, required input, instructor permissions, preview-only mode and changed remarks.
 - `tests/test_services.py`: QuickChart with the request **mocked**: success, HTTP error, API failure, cache, bad data.
 - `tests/test_ai_slop.py`: the same 10 rules against the AI slop version and the engineered version.
 
 Only the built-in `unittest` and `unittest.mock` are used. No extra test packages.
-
-Saved results: [docs/test-results.txt](docs/test-results.txt)
-
-![unittest result](docs/screenshots/test-results.png)
 
 ---
 
@@ -377,7 +419,7 @@ We asked an AI tool, with one short prompt each, for a dashboard and a CSV uploa
 | Accessibility | `alert()` pop-ups block the page; icon-only buttons | Labels on every field, skip link, focus outline, text with every colour |
 | Responsiveness | Bootstrap grid; wide tables only scroll sideways on phones | Tables become stacked cards under 560px; checked on a 390px screen |
 | Performance | Bootstrap, icons and Chart.js from a CDN | One small CSS and JS file; chart images cached |
-| Tests | None | 88 automated tests |
+| Tests | None | 98 automated tests |
 | Documentation | A few inline comments | This README, Architecture page, comments |
 
 **Same rules on both versions** (`tests/test_ai_slop.py`, saved in [docs/ai-slop-test-results.txt](docs/ai-slop-test-results.txt)): the slop version **fails 9 of 10** checks: scores outside 0 to 100 accepted, duplicate IDs kept, nothing saved through an API, dashboard numbers typed into the HTML, `alert()` for errors, a quoted comma in a name breaks the CSV, no server check of the file type, no sign-in, and Bootstrap, icons and Chart.js from a CDN. It passes one: user text is not put into `innerHTML`.
@@ -392,7 +434,7 @@ We used AI tools as assistants during development. The team made the design deci
 
 | Tool | What we used it for | What we did ourselves |
 |---|---|---|
-| ChatGPT (OpenAI) | Generating the "AI slop" dashboard and CSV upload screen in `ai-slop/`, one prompt each, kept unedited on purpose | Used it only for the AI slop vs. engineered comparison |
+| ChatGPT (OpenAI) | Generated the comparison screens in `ai-slop/` and helped implement the CSV guide, pagination, INC remarks, personalized notices, tests and README updates | Selected the features, applied the changes on separate branches, tested the workflows and merged the changes |
 | Claude (Anthropic) | Coding assistant: suggested and drafted code for the Flask pages and REST API, database and seed, pages and UI theme, CSV upload, external API services (QuickChart, Brevo), PDF and CSV reports, tests, and parts of this README; explained errors and Git steps | Chose the features, palette and flows; reviewed and applied the changes in our branches; ran the tests and tested every page on desktop and phone; set up Brevo, `.env` and Render; fixed issues we found while testing |
 
 ---
