@@ -100,27 +100,41 @@ When the student completes the work, update the scores, select **Auto** and save
 
 ### Screenshots
 
-In CPE412-4A, 18 students passed, 6 failed and 1 received INC. The pass rate is 75% (18 of 24 completed grades).
+| Login (desktop) | Login (phone) |
+|:---:|:---:|
+| <img src="docs/screenshots/login-desktop.png" width="640"> | <img src="docs/screenshots/login-phone.png" width="290"> |
 
-| Dashboard | CSV upload guide |
-|---|---|
-| ![Dashboard with class results](docs/screenshots/dashboard-desktop.png) | ![Three steps above the CSV file picker](docs/screenshots/upload-desktop.png) |
+| Dashboard (desktop) | Dashboard (phone) |
+|:---:|:---:|
+| <img src="docs/screenshots/dashboard-desktop.png" width="640"> | <img src="docs/screenshots/dashboard-phone.png" width="290"> |
 
-| Login | Dashboard | Class Record | My Grades |
-|---|---|---|---|
-| ![Login](docs/screenshots/login-phone.png) | ![Dashboard](docs/screenshots/dashboard-phone.png) | ![Class Record](docs/screenshots/class-record-phone.png) | ![My Grades](docs/screenshots/my-grades-phone.png) |
+| Class Record (desktop) | Class Record (phone) |
+|:---:|:---:|
+| <img src="docs/screenshots/class-record-desktop.png" width="640"> | <img src="docs/screenshots/class-record-phone.png" width="290"> |
 
-| CSV Upload | Grades | Pipeline | Architecture |
-|---|---|---|---|
-| ![Upload](docs/screenshots/upload-phone.png) | ![Grades](docs/screenshots/grades-phone.png) | ![Pipeline](docs/screenshots/pipeline-phone.png) | ![Architecture](docs/screenshots/architecture-phone.png) |
+| Grades (desktop) | Grades (phone) |
+|:---:|:---:|
+| <img src="docs/screenshots/grades-desktop.png" width="640"> | <img src="docs/screenshots/grades-phone.png" width="290"> |
 
-| Class Record | Grades |
-|---|---|
-| ![Auto and INC selectors with pagination](docs/screenshots/class-record-desktop.png) | ![Grade filters, Notify actions and pagination](docs/screenshots/grades-desktop.png) |
+| My Grades (desktop) | My Grades (phone) |
+|:---:|:---:|
+| <img src="docs/screenshots/my-grades-desktop.png" width="640"> | <img src="docs/screenshots/my-grades-phone.png" width="290"> |
 
-| Student view | Statistics |
-|---|---|
-| ![Pending grade for a student with INC](docs/screenshots/my-grades-desktop.png) | ![QuickChart grade distribution and student counts](docs/screenshots/statistics-desktop.png) |
+| CSV Upload (desktop) | CSV Upload (phone) |
+|:---:|:---:|
+| <img src="docs/screenshots/upload-desktop.png" width="640"> | <img src="docs/screenshots/upload-phone.png" width="290"> |
+
+| Pipeline (desktop) | Pipeline (phone) |
+|:---:|:---:|
+| <img src="docs/screenshots/pipeline-desktop.png" width="640"> | <img src="docs/screenshots/pipeline-phone.png" width="290"> |
+
+| Architecture (desktop) | Architecture (phone) |
+|:---:|:---:|
+| <img src="docs/screenshots/architecture-desktop.png" width="640"> | <img src="docs/screenshots/architecture-phone.png" width="290"> |
+
+| Statistics (desktop) |
+|:---:|
+| <img src="docs/screenshots/statistics-desktop.png" width="930"> |
 
 ---
 
