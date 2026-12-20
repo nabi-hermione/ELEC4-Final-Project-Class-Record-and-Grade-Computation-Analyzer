@@ -6,6 +6,7 @@ import shutil
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 
 from pipeline.acquire import AcquireStage
 from pipeline.base import PipelineStage
@@ -236,7 +237,7 @@ class TestStoreStage(TempFolderTestCase):
 
     def test_saves_grades_and_report(self):
         StoreStage(self.db_path, self.output_dir).run(self.results())
-        with sqlite3.connect(self.db_path) as connection:
+        with closing(sqlite3.connect(self.db_path)) as connection:
             count = connection.execute("SELECT COUNT(*) FROM computed_grades").fetchone()[0]
         self.assertEqual(count, 2)
         with open(os.path.join(self.output_dir, "grade_report.csv"), encoding="utf-8") as file:
@@ -247,7 +248,7 @@ class TestStoreStage(TempFolderTestCase):
     def test_running_twice_does_not_duplicate(self):
         StoreStage(self.db_path, self.output_dir).run(self.results())
         StoreStage(self.db_path, self.output_dir).run(self.results())
-        with sqlite3.connect(self.db_path) as connection:
+        with closing(sqlite3.connect(self.db_path)) as connection:
             count = connection.execute("SELECT COUNT(*) FROM computed_grades").fetchone()[0]
         self.assertEqual(count, 2)
 
@@ -273,7 +274,7 @@ class TestRunPipeline(TempFolderTestCase):
         counts = [(log["records_in"], log["records_out"]) for log in summary["stages"]]
         self.assertEqual(counts, [(0, 4), (4, 3), (3, 2), (2, 2), (2, 2)])
         self.assertEqual(len(summary["rejected_rows"]), 1)
-        with sqlite3.connect(self.db_path) as connection:
+        with closing(sqlite3.connect(self.db_path)) as connection:
             logged = connection.execute("SELECT COUNT(*) FROM pipeline_runs").fetchone()[0]
         self.assertEqual(logged, 5)
         with open(os.path.join(self.output_dir, "last_run.json"), encoding="utf-8") as file:

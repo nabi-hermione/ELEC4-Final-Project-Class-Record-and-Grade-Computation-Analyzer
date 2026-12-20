@@ -356,27 +356,31 @@ python -m scripts.seed
 
 ## Testing
 
-Use a disposable database for integration tests because they write records. In Windows Command Prompt, the following command runs the suite against a temporary SQLite database for this process only.
-
-```bat
-python -c "import os,tempfile,unittest; d=tempfile.TemporaryDirectory(); os.environ.update(DATABASE_URL='',DATABASE_PATH=os.path.join(d.name,'test.db'),SEED_RESET='false'); unittest.main(module=None,argv=['unittest','discover','-s','tests','-v'])"
-```
-
-If your environment already uses a test database, run the standard command below.
+The integration tests use a temporary SQLite database and a separate reports folder. Run the suite from the project root with the virtual environment active.
 
 ```bat
 python -m unittest discover -s tests -v
 ```
 
-Save the output:
+To save a new run in Windows Command Prompt, use the following command.
 
 ```bat
-python -m unittest discover -s tests -v 2> docs\test-results.txt
+python -m unittest discover -s tests -v > docs\test-results.txt 2>&1
 ```
 
-**Automated test suite:** 98 tests passed using SQLite and mocked external services.
+### Test results
 
-![Terminal showing 98 tests passed](docs/screenshots/test-results.png)
+**All 98 tests passed in 10.672 seconds.** [View the complete test log](docs/test-results.txt).
+
+**Command and sample test output**
+
+![Verbose test command and selected API, grading and email checks](docs/screenshots/test-run-start.png)
+
+**Latest test result**
+
+![Terminal showing 98 tests in 10.672 seconds with status OK](docs/screenshots/test-results.png)
+
+### Test coverage
 
 - `tests/test_pipeline.py`: every stage with a positive, negative and boundary case; each stage's overridden `run()` and the base class; the full pipeline run; `assertRaises` for `DataSourceError`, `MissingFieldError` and `InvalidScoreError`.
 - `tests/test_grades.py`: every row of the transmutation table, the 74.5 boundary, Passed/Failed/INC, known scores giving a known grade, custom weights, recursion, class statistics, `assertRaises` for `InvalidWeightError`.

@@ -3,7 +3,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from server import app
+from tests._test_environment import app
 
 
 class TestWebAuthentication(unittest.TestCase):

@@ -2,8 +2,8 @@
 import unittest
 import uuid
 
+from tests._test_environment import app
 from database import execute, fetch_one
-from server import app
 
 
 class TestDatabaseApi(unittest.TestCase):

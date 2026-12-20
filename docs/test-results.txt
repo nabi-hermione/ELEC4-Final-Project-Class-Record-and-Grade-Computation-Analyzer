@@ -2,6 +2,7 @@ test_ai_slop_version_fails_nine_of_ten_rules (test_ai_slop.TestSameRulesBothVers
 test_engineered_version_passes_every_rule (test_ai_slop.TestSameRulesBothVersions.test_engineered_version_passes_every_rule) ... ok
 test_api_rejects_bad_input_and_duplicate_user (test_api.TestDatabaseApi.test_api_rejects_bad_input_and_duplicate_user) ... ok
 test_api_requires_instructor_role (test_api.TestDatabaseApi.test_api_requires_instructor_role) ... ok
+test_classes_are_limited_to_the_signed_in_instructor (test_api.TestDatabaseApi.test_classes_are_limited_to_the_signed_in_instructor) ... ok
 test_criteria_page_shows_the_transmutation_table (test_api.TestDatabaseApi.test_criteria_page_shows_the_transmutation_table) ... ok
 test_criteria_weights_must_total_100 (test_api.TestDatabaseApi.test_criteria_weights_must_total_100) ... ok
 test_csv_upload_saves_scores_to_the_chosen_class (test_api.TestDatabaseApi.test_csv_upload_saves_scores_to_the_chosen_class) ... ok
@@ -9,7 +10,9 @@ test_grade_report_exports_as_csv_and_pdf (test_api.TestDatabaseApi.test_grade_re
 test_new_criteria_recompute_every_grade_in_the_class (test_api.TestDatabaseApi.test_new_criteria_recompute_every_grade_in_the_class) ... ok
 test_pdf_report_errors (test_api.TestDatabaseApi.test_pdf_report_errors) ... ok
 test_register_and_database_login_work (test_api.TestDatabaseApi.test_register_and_database_login_work) ... ok
+test_registration_rejects_invalid_email (test_api.TestDatabaseApi.test_registration_rejects_invalid_email) ... ok
 test_seed_has_required_users_and_records (test_api.TestDatabaseApi.test_seed_has_required_users_and_records) ... ok
+test_unassigned_instructor_can_see_available_classes (test_api.TestDatabaseApi.test_unassigned_instructor_can_see_available_classes) ... ok
 test_upload_lists_duplicate_ids_with_the_skipped_rows (test_api.TestDatabaseApi.test_upload_lists_duplicate_ids_with_the_skipped_rows) ... ok
 test_upload_rejects_a_non_csv_file (test_api.TestDatabaseApi.test_upload_rejects_a_non_csv_file) ... ok
 test_upload_to_unknown_class_is_rejected (test_api.TestDatabaseApi.test_upload_to_unknown_class_is_rejected) ... ok
@@ -69,6 +72,13 @@ test_good_row_passes_and_scores_become_numbers (test_pipeline.TestValidateStage.
 test_invalid_score_error (test_pipeline.TestValidateStage.test_invalid_score_error) ... ok
 test_missing_field_error (test_pipeline.TestValidateStage.test_missing_field_error) ... ok
 test_raises_on_wrong_input_type (test_pipeline.TestValidateStage.test_raises_on_wrong_input_type) ... ok
+test_changed_remark (test_requirements.TestRequirements.test_changed_remark) ... ok
+test_failed (test_requirements.TestRequirements.test_failed) ... ok
+test_inc_preview_and_send (test_requirements.TestRequirements.test_inc_preview_and_send) ... ok
+test_incomplete_input (test_requirements.TestRequirements.test_incomplete_input) ... ok
+test_modified_recipient (test_requirements.TestRequirements.test_modified_recipient) ... ok
+test_preview_only (test_requirements.TestRequirements.test_preview_only) ... ok
+test_role_and_class (test_requirements.TestRequirements.test_role_and_class) ... ok
 test_generate_chart_api_failure (test_services.TestChartService.test_generate_chart_api_failure) ... ok
 test_generate_chart_http_error (test_services.TestChartService.test_generate_chart_http_error) ... ok
 test_generate_chart_success (test_services.TestChartService.test_generate_chart_success) ... ok
@@ -79,13 +89,7 @@ test_instructor_menu_has_no_project_pages_or_demo_notice (test_web_auth.TestWebA
 test_instructor_sign_in_redirects_to_existing_dashboard (test_web_auth.TestWebAuthentication.test_instructor_sign_in_redirects_to_existing_dashboard) ... ok
 test_invalid_student_credentials_are_rejected (test_web_auth.TestWebAuthentication.test_invalid_student_credentials_are_rejected) ... ok
 test_non_ascii_csrf_input_is_rejected (test_web_auth.TestWebAuthentication.test_non_ascii_csrf_input_is_rejected) ... ok
-test_old_shared_password_fallback_is_gone (test_web_auth.TestWebAuthentication.test_old_shared_password_fallback_is_gone) ... <frozen _collections_abc>:866: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f34d1ff66b0>
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-<frozen _collections_abc>:866: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f34d54af970>
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-<frozen _collections_abc>:866: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f34d197b880>
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-ok
+test_old_shared_password_fallback_is_gone (test_web_auth.TestWebAuthentication.test_old_shared_password_fallback_is_gone) ... ok
 test_post_requires_csrf_token (test_web_auth.TestWebAuthentication.test_post_requires_csrf_token) ... ok
 test_project_pages_open_without_sign_in (test_web_auth.TestWebAuthentication.test_project_pages_open_without_sign_in) ... ok
 test_sign_out_clears_the_authenticated_session (test_web_auth.TestWebAuthentication.test_sign_out_clears_the_authenticated_session) ... ok
@@ -94,6 +98,6 @@ test_unauthenticated_access_redirects_to_login (test_web_auth.TestWebAuthenticat
 test_upload_template_downloads_with_the_required_columns (test_web_auth.TestWebAuthentication.test_upload_template_downloads_with_the_required_columns) ... ok
 
 ----------------------------------------------------------------------
-Ran 88 tests in 3.115s
+Ran 98 tests in 10.672s
 
 OK
