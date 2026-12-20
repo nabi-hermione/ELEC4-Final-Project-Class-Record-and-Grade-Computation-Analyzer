@@ -1002,8 +1002,8 @@ def send_grade_notices():
     sent, skipped, failed = [], [], []
     for row in rows:
         who = {"student_id": row["user_id"], "name": row["full_name"]}
-        if row["remark"] == "INC":
-            skipped.append({**who, "reason": "Incomplete grade"})
+        if row["remark"] in ("INC", "Failed"):
+            skipped.append({**who, "reason": "Use a personalized requirements notice"})
             continue
         if not is_valid_email(row["email"]):
             skipped.append({**who, "reason": "No e-mail address"})
@@ -1015,3 +1015,52 @@ def send_grade_notices():
             failed.append({**who, "email": row["email"], "reason": str(error)})
     status = 502 if failed and not sent else 200
     return jsonify({"class_id": class_id, "sent": sent, "skipped": skipped, "failed": failed}), status
+
+
+@api.route("/notifications/requirements", methods=["POST"])
+@_role_required("instructor")
+def requirement_notice():
+    """Preview a single student's current record, then send only the reviewed content."""
+    from hashlib import sha256
+    from services.mailer import requirement_message, deliver_email
+
+    data = _payload()
+    if not isinstance(data, dict) or any(type(data.get(k)) is not int for k in ("class_id", "student_id")):
+        return _error("Select a class and student.", 400)
+    text = data.get("requirements")
+    if not isinstance(text, str) or not text.strip() or len(text) > 2000:
+        return _error("Enter requirements or next steps (up to 2,000 characters).", 400)
+    action = data.get("action")
+    if action not in ("preview", "send"):
+        return _error("Select preview or send.", 400)
+    row = fetch_one("""
+        SELECT g.student_id, g.class_id, g.remark, g.grade, u.full_name, u.email,
+               c.code, c.name, teacher.full_name AS instructor
+        FROM grades g JOIN users u ON u.id = g.student_id
+        JOIN classes c ON c.id = g.class_id JOIN users teacher ON teacher.id = c.instructor_id
+        WHERE g.class_id = ? AND g.student_id = ? AND c.instructor_id = ?
+    """, (data["class_id"], data["student_id"], session.get("user_id")))
+    if not row:
+        return _error("Only the assigned instructor can send a notice for this class record.", 403)
+    if row["remark"] not in ("INC", "Failed") or row["remark"] != data.get("remark"):
+        return _error("The remark changed. Refresh Grades and check the student.", 409)
+    subject, html = requirement_message(row, text.strip())
+    address = (row["email"] or "").strip()
+    fingerprint = sha256(json.dumps([row["class_id"], row["student_id"], address, subject, html]).encode()).hexdigest()
+    reason = ""
+    if not is_valid_email(address):
+        reason = "Add a valid student e-mail in Grades, then preview again."
+    elif not is_configured():
+        reason = "Preview only. Brevo sending is not configured."
+    if action == "preview":
+        session["notice_preview"] = fingerprint
+        return jsonify(subject=subject, html=html, recipient=address, reason=reason)
+    if session.pop("notice_preview", None) != fingerprint:
+        return _error("The preview expired or changed. Review the latest preview before sending.", 409)
+    if reason:
+        return _error(reason, 400)
+    try:
+        deliver_email(address, row["full_name"], subject, html)
+    except MailError:
+        return _error("Delivery was not confirmed. Check Brevo before retrying to avoid duplicate messages.", 502)
+    return jsonify(recipient=address)

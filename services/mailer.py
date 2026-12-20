@@ -86,14 +86,19 @@ def grade_notice_html(student_name, class_info, grade, site_url):
 
 def send_grade_notice(to_email, student_name, class_info, grade, site_url):
     """Send one student their grade. Returns Brevo's message ID."""
+    subject = f"Your grade in {class_info['code']}: {_fmt(grade['grade'])} ({grade['remark']})"
+    return deliver_email(to_email, student_name, subject, grade_notice_html(student_name, class_info, grade, site_url))
+
+
+def deliver_email(to_email, student_name, subject, html):
     settings = mail_settings()
     if not (settings["api_key"] and settings["sender_email"]):
         raise MailError("E-mail sending is not set up.")
     payload = {
         "sender": {"name": settings["sender_name"], "email": settings["sender_email"]},
         "to": [{"email": to_email, "name": student_name}],
-        "subject": f"Your grade in {class_info['code']}: {_fmt(grade['grade'])} ({grade['remark']})",
-        "htmlContent": grade_notice_html(student_name, class_info, grade, site_url),
+        "subject": subject,
+        "htmlContent": html,
     }
     try:
         response = requests.post(
@@ -114,3 +119,32 @@ def send_grade_notice(to_email, student_name, class_info, grade, site_url):
         return response.json().get("messageId", "")
     except ValueError:
         return ""
+
+
+def requirement_message(row, requirements):
+    """Build the same HTML for a preview and its transactional e-mail."""
+    pending = row["remark"] == "INC"
+    title = "INC · Incomplete" if pending else "Failed"
+    ink = "#81520c" if pending else "#923b29"
+    intro = ("Your final grade is pending. Please complete the requirements below."
+             if pending else
+             f"Your recorded grade is {_fmt(row['grade'])} (Failed). Please review the next steps below with your instructor.")
+    items = "".join(f'<li style="margin:8px 0">{escape(line.strip())}</li>'
+                    for line in requirements.splitlines() if line.strip())
+    subject = f"{row['code']} | {'Requirements to complete' if pending else 'Grade notice and next steps'}"
+    body = f"""<!doctype html><html><body style="margin:0;background:#f5f2ea;color:#23302a;font:15px/1.55 Arial,sans-serif">
+    <div style="max-width:540px;margin:auto;background:#fffdf8">
+      <div style="padding:18px 22px;background:#315943;color:white">
+        <b>{escape(row['code'])}</b><br>{escape(row['name'])}
+      </div>
+      <div style="padding:18px 22px;overflow-wrap:anywhere">
+        <strong style="color:{ink};font-size:21px">{title}</strong>
+        <p>Hi {escape(row['full_name'])},</p><p>{intro}</p>
+        <div style="background:#f5f2ea;padding:14px 18px;border-left:3px solid {ink}">
+          <b>{'Requirements to complete' if pending else 'Next steps'}</b>
+          <ul style="padding-left:18px;margin:6px 0">{items}</ul>
+        </div>
+        <p>If you have questions, contact your instructor, {escape(row['instructor'])}.</p>
+      </div>
+    </div></body></html>"""
+    return subject, body
